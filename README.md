@@ -13,6 +13,8 @@ không ai phải đoán quy trình.
 | 1 | **README này** | Fork-based PR · đặt tên branch/commit · chuẩn issue · chuẩn PR |
 | 2 | [Vận hành ở quy mô lớn — Review & Merge](./docs/scaling-and-review.md) | Branch protection, CODEOWNERS, nhãn & triage, tự động hoá, học từ repo nổi tiếng — **kèm sơ đồ** |
 | 3 | [Thông báo & phối hợp với maintainer](./docs/notifications.md) | Request review, CODEOWNERS, `Fixes #N`, có cần tag/email không — **kèm sơ đồ** |
+| 4 | [Chuẩn log & dấu vân tay lỗi](./docs/logging.md) | Trường bắt buộc một dòng log, cấm/che, cách tính `error.fingerprint` + bộ test chung [`testdata/fingerprint.json`](./testdata/fingerprint.json) |
+| 5 | [Mẫu issue `auto-triage`](./docs/auto-triage-issue.md) | Issue agent `/triage` tạo từ một nhóm lỗi: tiêu đề, nhãn, thân, cập nhật khi lặp |
 
 ---
 
