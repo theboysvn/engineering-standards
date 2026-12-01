@@ -29,18 +29,13 @@ export function frameJs(stack, root) {
     const file = m[2].replace(/^file:\/\//, '');
     if (!file.startsWith(root + '/') || file.includes('/node_modules/')) continue;
     const fn = (m[1] ?? '<anonymous>').replace(/^new /, '');
-    return `${file.slice(root.length + 1)}::${fn}`;
-  }
-  return '';
-}
-
-export function frameRust(backtrace, crates) {
-  for (const line of backtrace.split('\n')) {
-    const m = /^[ \t]*[0-9]+: (.+)$/.exec(line);
-    if (!m) continue;
-    const sym = m[1].trim().replace(/::h[0-9a-f]{16}$/, '').replaceAll('::{{closure}}', '');
-    const bare = sym.replace(/^<+/, '');
-    if (crates.some((c) => bare.startsWith(c + '::'))) return sym;
+    let rel = file.slice(root.length + 1);
+    // Không bật source map lúc chạy (PO chốt E1): tsc giữ cấu trúc ⇒ đổi dist/ về src/ và đuôi js về ts.
+    if (rel.startsWith('dist/')) {
+      rel = rel.slice(5).replace(/\.([mc]?)js$/, '.$1ts');
+      if (!rel.startsWith('src/')) rel = 'src/' + rel;
+    }
+    return `${rel}::${fn}`;
   }
   return '';
 }
@@ -59,7 +54,7 @@ const check = (c, got) => {
   else if (c.out !== got) bad++, console.log(`SAI ${c.name}\n  mong: ${c.out}\n  ra:   ${got}`);
 };
 for (const c of data.pattern) check(c, pattern(c.in));
-for (const c of data.frame) check(c, c.lang === 'js' ? frameJs(c.stack, c.root) : frameRust(c.stack, c.crates));
+for (const c of data.frame) check(c, frameJs(c.stack, c.root));
 for (const c of data.fingerprint) check(c, fingerprint(c));
 const n = data.pattern.length + data.frame.length + data.fingerprint.length;
 if (update) writeFileSync(file, JSON.stringify(data, null, 2) + '\n');

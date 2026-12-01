@@ -96,7 +96,9 @@ CHANGELOG + tính [SemVer](https://semver.org/) về sau.
 
 ## 3. Chuẩn tạo & quản lý Issue
 
-- **Một issue = một vấn đề.** Tiêu đề rõ loại: `[Bug] …`, `[Feature] …`, `[Enhancement] …`.
+- **Một issue = một vấn đề.** Tiêu đề cùng kiểu Conventional Commits: `bug(<scope>): …`, `feat(<scope>): …`,
+  `enhancement(<scope>): …` — scope là dịch vụ/vùng mã (PO chốt 2026-12-01, thay `[Bug] …`/`[Feature] …`/`[Enhancement] …`).
+  Issue máy tạo từ log: [mẫu `auto-triage`](./docs/auto-triage-issue.md).
 - Dùng **issue template** (`.github/ISSUE_TEMPLATE/*.yml`) cho mô tả có cấu trúc.
 - **Gắn nhãn** theo type / area / priority / status — chi tiết + vòng đời triage ở
   [Vận hành ở quy mô lớn](./docs/scaling-and-review.md#4-nhãn-labels--triage).

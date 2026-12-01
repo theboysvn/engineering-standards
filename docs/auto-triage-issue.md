@@ -3,9 +3,7 @@
 [← Về README](../README.md)
 
 Issue do agent `/triage` tạo từ một nhóm lỗi (cùng `service.name` + `error.fingerprint` — xem [chuẩn log](./logging.md)).
-Người tạo issue tay vẫn theo [README §3](../README.md#3-chuẩn-tạo--quản-lý-issue).
-
-> **Trạng thái 2026-12-01: NHÁP** — tiêu đề chờ PO chốt E9 ([chuẩn log §3](./logging.md#3-chỗ-còn-hở--chờ-po-chốt)).
+Tiêu đề cùng kiểu `type(scope): …` với issue tạo tay ([README §3](../README.md#3-chuẩn-tạo--quản-lý-issue)). PO chốt 2026-12-01.
 
 ## Tiêu đề & nhãn
 
@@ -21,7 +19,7 @@ fp:<error.fingerprint>
 
 | | |
 |---|---|
-| dịch vụ · môi trường | `<service.name>` · `<deployment.environment>` |
+| dịch vụ · môi trường | `<service.name>` · `<deployment.environment.name>` |
 | loại lỗi | `<exception.type>` |
 | mẫu câu | `<mẫu câu>` |
 | khung đầu | `<khung đầu>` |

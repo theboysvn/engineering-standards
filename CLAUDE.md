@@ -29,7 +29,7 @@ các repo của org **theboysvn**. README là bản đầy đủ cho người; f
 
 ## Issue
 
-- Một issue = một vấn đề; tiêu đề rõ loại (`[Bug]`/`[Feature]`/`[Enhancement]`).
+- Một issue = một vấn đề; tiêu đề `type(scope): mô tả` với type `bug`/`feat`/`enhancement` (PO chốt 2026-12-01, thay `[Bug]`/`[Feature]`/`[Enhancement]`).
 - Non-trivial feature: đề xuất mở issue thảo luận trước khi code.
 - Gợi ý nhãn theo type / area / priority / status khi tạo.
 

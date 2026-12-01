@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "nháp 2026-12-01 — theo phương án khuyến nghị E1, E2, E3, E10 ở docs/logging.md; PO chốt khác ⇒ sửa luật rồi sinh lại bằng node tools/fingerprint.mjs --update",
+  "status": "chốt 2026-12-01 (PO, E1–E11 — docs/logging.md). Đổi luật ⇒ sửa tools/fingerprint.mjs, chạy --update, đọc lại từng out, báo rust-kit và nest-kit.",
   "pattern": [
     {
       "name": "số nguyên và thập phân",
@@ -90,76 +90,52 @@
   ],
   "frame": [
     {
-      "name": "JS qua source map, bỏ khung node_modules",
-      "lang": "js",
+      "name": "JS chạy thẳng src (dev), bỏ khung node_modules",
       "root": "/app",
       "stack": "Error: duplicate key\n    at Parser.parseErrorMessage (/app/node_modules/pg-protocol/dist/parser.js:283:98)\n    at UsersService.create (/app/src/users/users.service.ts:42:11)\n    at async UsersController.post (/app/src/users/users.controller.ts:17:5)",
       "out": "src/users/users.service.ts::UsersService.create"
     },
     {
       "name": "JS bỏ node:internal, async, file://",
-      "lang": "js",
       "root": "/app",
       "stack": "TypeError: x is undefined\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async OrdersService.pay (file:///app/src/orders/orders.service.ts:88:3)",
       "out": "src/orders/orders.service.ts::OrdersService.pay"
     },
     {
       "name": "JS hàm vô danh",
-      "lang": "js",
       "root": "/app",
       "stack": "Error: boom\n    at /app/src/main.ts:10:3\n    at new Worker (/app/src/worker.ts:5:9)",
       "out": "src/main.ts::<anonymous>"
     },
     {
       "name": "JS khung new",
-      "lang": "js",
       "root": "/app",
       "stack": "Error: boom\n    at new Worker (/app/src/worker.ts:5:9)",
       "out": "src/worker.ts::Worker"
     },
     {
-      "name": "JS không source map — đường dist ra dấu khác (E1)",
-      "lang": "js",
+      "name": "JS dist/x.js ⇒ src/x.ts (không source map lúc chạy, E1) — trùng khung ca src",
       "root": "/app",
       "stack": "Error: duplicate key\n    at UsersService.create (/app/dist/users/users.service.js:39:19)",
-      "out": "dist/users/users.service.js::UsersService.create"
+      "out": "src/users/users.service.ts::UsersService.create"
+    },
+    {
+      "name": "JS dist/src/x.js (tsc rootDir = gốc dự án) ⇒ src/x.ts",
+      "root": "/app",
+      "stack": "Error: duplicate key\n    at UsersService.create (/app/dist/src/users/users.service.js:39:19)",
+      "out": "src/users/users.service.ts::UsersService.create"
+    },
+    {
+      "name": "JS .mjs ⇒ .mts",
+      "root": "/app",
+      "stack": "Error: boom\n    at run (/app/dist/jobs/sync.mjs:12:7)",
+      "out": "src/jobs/sync.mts::run"
     },
     {
       "name": "JS không có khung của mình",
-      "lang": "js",
       "root": "/app",
       "stack": "Error: socket hang up\n    at Socket.onclose (/app/node_modules/undici/lib/client.js:10:1)",
       "out": ""
-    },
-    {
-      "name": "Rust bỏ std/tokio, bỏ ::{{closure}} và hash",
-      "lang": "rust",
-      "crates": [
-        "iam_api",
-        "kit"
-      ],
-      "stack": "   0: std::backtrace::Backtrace::force_capture\n             at /rustc/abc/library/std/src/backtrace.rs:312:9\n   1: iam_api::routes::users::create::{{closure}}::h0123456789abcdef\n             at ./src/routes/users.rs:42:9\n   2: tokio::runtime::task::core::Core<T,S>::poll\n",
-      "out": "iam_api::routes::users::create"
-    },
-    {
-      "name": "Rust khung impl trait <T as Trait>",
-      "lang": "rust",
-      "crates": [
-        "iam_api",
-        "kit"
-      ],
-      "stack": "   0: core::result::Result<T,E>::map_err\n   1: <iam_api::db::PgStore as iam_api::store::Store>::get\n             at ./src/db.rs:7:1\n",
-      "out": "<iam_api::db::PgStore as iam_api::store::Store>::get"
-    },
-    {
-      "name": "Rust khung kit tính là của mình (E2), kit_test thì không",
-      "lang": "rust",
-      "crates": [
-        "iam_api",
-        "kit"
-      ],
-      "stack": "   0: kit_test::spawn\n   1: kit::auth::Verifier::verify\n   2: iam_api::routes::me::get\n",
-      "out": "kit::auth::Verifier::verify"
     }
   ],
   "fingerprint": [
@@ -168,32 +144,40 @@
       "service": "iam-api",
       "type": "sqlx::Error",
       "message": "row 17 not found for 3f2504e0-4f89-11d3-9a0c-0305e82c3301",
-      "frame": "iam_api::routes::users::create",
-      "out": "b2206454e5a430c5"
+      "frame": "iam_api::routes::users",
+      "out": "db0e007a46d004cf"
     },
     {
       "name": "khác số và UUID ⇒ trùng dấu với 'gốc'",
       "service": "iam-api",
       "type": "sqlx::Error",
       "message": "row 99 not found for 6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-      "frame": "iam_api::routes::users::create",
-      "out": "b2206454e5a430c5"
+      "frame": "iam_api::routes::users",
+      "out": "db0e007a46d004cf"
     },
     {
       "name": "khác dịch vụ ⇒ khác dấu",
       "service": "secret-api",
       "type": "sqlx::Error",
       "message": "row 17 not found for 3f2504e0-4f89-11d3-9a0c-0305e82c3301",
-      "frame": "iam_api::routes::users::create",
-      "out": "a0404d66bf2c5fff"
+      "frame": "iam_api::routes::users",
+      "out": "172de6cd6ede5dc9"
     },
     {
       "name": "khác khung ⇒ khác dấu",
       "service": "iam-api",
       "type": "sqlx::Error",
       "message": "row 17 not found for 3f2504e0-4f89-11d3-9a0c-0305e82c3301",
-      "frame": "iam_api::routes::users::delete",
-      "out": "f3469fc9fc28cf2b"
+      "frame": "iam_api::routes::roles",
+      "out": "40914a4c4a82e8bd"
+    },
+    {
+      "name": "khung Rust trong kit (E2 ⇒ định tuyến về repo kit)",
+      "service": "iam-api",
+      "type": "kit::auth::Error",
+      "message": "token expired 32 s ago",
+      "frame": "kit::auth",
+      "out": "3762004c9088e2f0"
     },
     {
       "name": "thiếu message ⇒ dùng body",
