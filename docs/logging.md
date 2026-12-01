@@ -25,6 +25,7 @@ Một dòng = một bản ghi JSON trên stdout, hoặc một bản ghi OTLP.
 | `body` | ✔ | câu người đọc được; giá trị để ở trường riêng, đừng ghép vào giữa câu |
 | `data.class` | ✔ | `app` (log kỹ thuật) · `personal` (telemetry máy nhân viên); thiếu ⇒ coi là `personal` (trường riêng của nhóm) |
 | `trace_id`, `span_id` | khi có | nối với request |
+| `request.id` | khi trong request | id của request, có trên cả dòng truy cập lẫn bản ghi lỗi của request đó — nối hai thứ khi không bật tracing (trường riêng của nhóm, không có trong semconv) |
 | `exception.type` | bản ghi lỗi | tên kiểu lỗi: `sqlx::Error`, `QueryFailedError` |
 | `exception.message` | bản ghi lỗi | thông điệp của lỗi |
 | `exception.stacktrace` | bản ghi lỗi | Node: `err.stack` nguyên dạng `dist/…:dòng:cột`. Rust: chỉ lỗi không lường trước (lớp 5xx), backtrace **chưa giải tên** (mục 2.2). Tối đa 30 khung |
@@ -43,6 +44,8 @@ semconv phía client; nhóm dùng `user.id` (registry chính, mức Development)
 Theo cách OpenTelemetry tách tín hiệu — không bỏ trùng theo `trace_id`, không bắt đổi mức:
 
 - **Lỗi** = bản ghi có `exception.*` + `error.fingerprint`. Phân loại (`/triage`) và đếm lỗi chỉ dùng loại này.
+  Ghi lỗi phải truyền **nguyên đối tượng lỗi** (`logger.error(err)`), không tách `(message, stack)`: nestjs-pino khi
+  đó dựng lại `new Error` ⇒ `exception.type` luôn ra `Error` (đo `fullstack-ts` 2026-12-01).
 - **Request hỏng** = dòng truy cập có `http.response.status_code` ≥ 500. Dòng truy cập **không** mang
   `error.fingerprint`.
 - Luật báo động và phân loại **lọc theo trường, không theo mức**: một lỗi 500 ra một bản ghi lỗi + một dòng truy cập,
@@ -50,6 +53,11 @@ Theo cách OpenTelemetry tách tín hiệu — không bỏ trùng theo `trace_id
 
 ### 1.3 Che
 
+- **Không gắn nguyên đối tượng request/response vào dòng log** — chỉ ghi các trường ở mục 1.1. pino-http mặc định gắn
+  nguyên `req` (cả header `authorization`, `cookie`, query) vào mọi dòng của request ⇒ tắt bằng `quietReqLogger` +
+  `quietResLogger` + `customProps`; `formatters.bindings` không áp cho logger con nên không làm phẳng `req` ở đó được.
+  Đo `fullstack-ts` 2026-12-01: bản đầu bỏ redact header cũ ⇒ token lọt ra log, test bắt được. Thư viện phải có test
+  "header `authorization`/`cookie` không xuất hiện trong output".
 - **Thư viện che theo tên trường**: mật khẩu, token, cookie, header `authorization`, nội dung tệp người dùng (pino
   `redact`, layer của `tracing`) — không trông vào người viết log nhớ.
 - **Email/điện thoại nằm trong câu chữ thư viện không che** (E5); IP và user-agent ở dòng truy cập giữ nguyên (E6).
