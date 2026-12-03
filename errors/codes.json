@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "status": "sổ mã lỗi của cả org (docs/errors.md §2). Một mã một nghĩa mãi mãi: không đổi nghĩa, không tái dùng, không xoá — ngừng thì đặt `deprecated` (ngày). `legacy: true` = mã đã phát trước chuẩn, giữ nguyên chữ.",
+  "codes": [
+    {
+      "code": "AUTHZ_ACCESS_DENIED",
+      "owner": "shared",
+      "status": 403,
+      "since": "2026-11-16",
+      "title": { "vi": "Không có quyền", "en": "Access denied" },
+      "description": {
+        "vi": "Dịch vụ phân quyền đã trả lời và từ chối thao tác này cho người gọi. Thử lại không giúp gì; cần được cấp quyền.",
+        "en": "The authorization service answered and denied this operation for the caller. Retrying does not help; the caller needs to be granted access."
+      }
+    },
+    {
+      "code": "AUTHZ_UNAVAILABLE",
+      "owner": "shared",
+      "status": 503,
+      "since": "2026-11-16",
+      "title": { "vi": "Chưa kiểm được quyền", "en": "Authorization unavailable" },
+      "description": {
+        "vi": "Dịch vụ phân quyền không trả lời (mạng, hết giờ, lỗi phía nó) nên chưa có quyết định; request bị chặn (đóng khi lỗi). Kèm `Retry-After: 5`.",
+        "en": "The authorization service did not answer (network, timeout, its own error), so there is no decision yet; the request is denied (fail closed). Sent with `Retry-After: 5`."
+      }
+    },
+    {
+      "code": "VALIDATION_FAILED",
+      "owner": "shared",
+      "status": 400,
+      "since": "2026-12-03",
+      "title": { "vi": "Dữ liệu không hợp lệ", "en": "Validation failed" },
+      "description": {
+        "vi": "Một hoặc nhiều field của request sai luật. Trường `errors` liệt kê câu lỗi theo từng field.",
+        "en": "One or more request fields broke a rule. The `errors` member lists the messages per field."
+      }
+    },
+    {
+      "code": "EmailAlreadyUsed",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-09-22",
+      "legacy": true,
+      "title": { "vi": "Email đã được dùng", "en": "Email already used" },
+      "description": {
+        "vi": "Email này đã gắn với một tài khoản khác. Mã kế thừa từ IAM .NET (`DomainErrorsConstant`).",
+        "en": "This email already belongs to another account. Code inherited from IAM .NET (`DomainErrorsConstant`)."
+      }
+    }
+  ]
+}
