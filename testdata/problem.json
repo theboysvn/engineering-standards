@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "status": "chốt 2026-12-03 (PO — docs/errors.md). Đổi luật ⇒ sửa tools/problem.mjs, chạy --update, đọc lại từng out, báo rust-kit và nest-kit.",
+  "cases": [
+    {
+      "name": "404 chỉ có nghĩa của status, có câu",
+      "in": {
+        "status": 404,
+        "detail": "Không tìm thấy tài nguyên.",
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Not Found",
+          "status": 404,
+          "detail": "Không tìm thấy tài nguyên.",
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": null
+      }
+    },
+    {
+      "name": "401 kèm WWW-Authenticate, không câu",
+      "in": {
+        "status": 401,
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json",
+          "www-authenticate": "Bearer"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Unauthorized",
+          "status": 401,
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": null
+      }
+    },
+    {
+      "name": "503 mã chung + Retry-After + traceId",
+      "in": {
+        "status": 503,
+        "code": "AUTHZ_UNAVAILABLE",
+        "detail": "Chưa kiểm được quyền vì dịch vụ phân quyền không trả lời. Thử lại sau ít giây.",
+        "retryAfter": 5,
+        "requestId": "req-abc-1-0123456789",
+        "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json",
+          "retry-after": "5"
+        },
+        "body": {
+          "type": "https://errors.theboys.vn/AUTHZ_UNAVAILABLE",
+          "title": "Service Unavailable",
+          "status": 503,
+          "detail": "Chưa kiểm được quyền vì dịch vụ phân quyền không trả lời. Thử lại sau ít giây.",
+          "errorCode": "AUTHZ_UNAVAILABLE",
+          "requestId": "req-abc-1-0123456789",
+          "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+        },
+        "errorType": "AUTHZ_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "403 mã chung từ chối",
+      "in": {
+        "status": 403,
+        "code": "AUTHZ_ACCESS_DENIED",
+        "detail": "Bạn không có quyền thực hiện thao tác này.",
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://errors.theboys.vn/AUTHZ_ACCESS_DENIED",
+          "title": "Forbidden",
+          "status": 403,
+          "detail": "Bạn không có quyền thực hiện thao tác này.",
+          "errorCode": "AUTHZ_ACCESS_DENIED",
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": "AUTHZ_ACCESS_DENIED"
+      }
+    },
+    {
+      "name": "400 lỗi theo field",
+      "in": {
+        "status": 400,
+        "code": "VALIDATION_FAILED",
+        "errors": {
+          "Theme": [
+            "Giá trị không hợp lệ."
+          ],
+          "Pins[0].Key": [
+            "Bắt buộc.",
+            "Tối đa 64 ký tự."
+          ]
+        },
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://errors.theboys.vn/VALIDATION_FAILED",
+          "title": "Bad Request",
+          "status": 400,
+          "errorCode": "VALIDATION_FAILED",
+          "errors": {
+            "Theme": [
+              "Giá trị không hợp lệ."
+            ],
+            "Pins[0].Key": [
+              "Bắt buộc.",
+              "Tối đa 64 ký tự."
+            ]
+          },
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": "VALIDATION_FAILED"
+      }
+    },
+    {
+      "name": "409 mã cũ giữ nguyên chữ",
+      "in": {
+        "status": 409,
+        "code": "EmailAlreadyUsed",
+        "detail": "Email đã được dùng.",
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "https://errors.theboys.vn/EmailAlreadyUsed",
+          "title": "Conflict",
+          "status": 409,
+          "detail": "Email đã được dùng.",
+          "errorCode": "EmailAlreadyUsed",
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": "EmailAlreadyUsed"
+      }
+    },
+    {
+      "name": "500 trơn, không lộ chi tiết",
+      "in": {
+        "status": 500,
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Internal Server Error",
+          "status": 500,
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": null
+      }
+    },
+    {
+      "name": "429 Retry-After không mã",
+      "in": {
+        "status": 429,
+        "retryAfter": 30,
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json",
+          "retry-after": "30"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Too Many Requests",
+          "status": 429,
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": null
+      }
+    },
+    {
+      "name": "413 title chữ của thư viện",
+      "in": {
+        "status": 413,
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Payload Too Large",
+          "status": 413,
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": null
+      }
+    },
+    {
+      "name": "422 title chữ của thư viện",
+      "in": {
+        "status": 422,
+        "detail": "Trạng thái không cho phép thao tác này.",
+        "requestId": "req-abc-1-0123456789"
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Unprocessable Entity",
+          "status": 422,
+          "detail": "Trạng thái không cho phép thao tác này.",
+          "requestId": "req-abc-1-0123456789"
+        },
+        "errorType": null
+      }
+    },
+    {
+      "name": "không gắn middleware request ⇒ không requestId",
+      "in": {
+        "status": 404
+      },
+      "out": {
+        "headers": {
+          "content-type": "application/problem+json"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Not Found",
+          "status": 404
+        },
+        "errorType": null
+      }
+    }
+  ],
+  "codes": {
+    "accepted": [
+      "AUTHZ_UNAVAILABLE",
+      "VALIDATION_FAILED",
+      "EmailAlreadyUsed",
+      "profile_incomplete",
+      "A1",
+      "X"
+    ],
+    "rejected": [
+      "",
+      "APP-DISABLED",
+      "app disabled",
+      "urn:secret-api:app_disabled",
+      "MÃ_LỖI",
+      "A123456789012345678901234567890123456789012345678901234567890123"
+    ]
+  }
+}

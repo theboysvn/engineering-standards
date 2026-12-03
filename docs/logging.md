@@ -25,7 +25,7 @@ Một dòng = một bản ghi JSON trên stdout, hoặc một bản ghi OTLP.
 | `body` | ✔ | câu người đọc được; giá trị để ở trường riêng, đừng ghép vào giữa câu |
 | `data.class` | ✔ | `app` (log kỹ thuật) · `personal` (telemetry máy nhân viên); thiếu ⇒ coi là `personal` (trường riêng của nhóm) |
 | `trace_id`, `span_id` | khi có | nối với request |
-| `request.id` | khi trong request | id của request, có trên cả dòng truy cập lẫn bản ghi lỗi của request đó — nối hai thứ khi không bật tracing (trường riêng của nhóm, không có trong semconv) |
+| `request.id` | khi trong request | id của request, có trên cả dòng truy cập lẫn bản ghi lỗi của request đó — nối hai thứ khi không bật tracing (trường riêng của nhóm, không có trong semconv). Lấy từ header `x-request-id` nếu đúng luật **20–128 ký tự `[A-Za-z0-9+/=-]`** (PO chốt 2026-12-03, theo Scalingo; không dấu cách để client không đưa câu chữ vào mọi dòng log), sai hoặc thiếu ⇒ sinh UUID v4; response luôn trả lại `x-request-id`, thân lỗi mang `requestId` cùng giá trị ([chuẩn thân lỗi](./errors.md)). Mọi thư viện cùng một luật, để id đi qua nhiều dịch vụ không bị thay giữa đường |
 | `exception.type` | bản ghi lỗi | tên kiểu lỗi: `sqlx::Error`, `QueryFailedError` |
 | `exception.message` | bản ghi lỗi | thông điệp của lỗi |
 | `exception.stacktrace` | bản ghi lỗi | Node: `err.stack` nguyên dạng `dist/…:dòng:cột`. Rust: chỉ lỗi không lường trước (lớp 5xx), backtrace **chưa giải tên** (mục 2.2). Tối đa 30 khung |
@@ -33,6 +33,7 @@ Một dòng = một bản ghi JSON trên stdout, hoặc một bản ghi OTLP.
 | `code.file.path`, `code.line.number` | bản ghi lỗi Rust | vị trí tạo lỗi (`Location::caller()`) — để người đọc, **không** vào dấu vân tay |
 | `user.id` | khi cần | **băm** HMAC, khoá riêng từng dịch vụ — không bao giờ email/tên thô |
 | `http.request.method`, `url.path`, `http.response.status_code`, `client.address`, `user_agent.original` | dòng truy cập | `client.address` và `user_agent.original` **giữ nguyên** (E6) |
+| `error.type` | dòng truy cập của response lỗi có mã | = `errorCode` của thân lỗi ([chuẩn thân lỗi](./errors.md) §3, OTel `error.type`) ⇒ đếm 4xx theo loại. Không có mã ⇒ không ghi |
 
 Tên semconv đã đổi so với spec gốc (đo 2026-12-01 trên CHANGELOG semconv): `deployment.environment` bỏ từ v1.28.0
 (`deployment.environment.name` ổn định từ v1.41.0); `code.filepath`/`code.lineno` đổi thành `code.file.path`/
