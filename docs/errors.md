@@ -69,6 +69,8 @@ nhiều ngôn ngữ theo `Accept-Language` trên **cùng URL** (URL không mang 
 | tạm thời, ở đường tới DB: chờ lấy kết nối từ pool quá hạn · pool đã đóng · lỗi I/O của kết nối | `503` + `Retry-After: 5`, mã chung `DB_UNAVAILABLE` |
 | mọi lỗi DB khác | `500` `about:blank` (không mã) như mọi lỗi không lường trước; service ghi bản ghi lỗi với **nguyên đối tượng lỗi** (§3) |
 
+- `503 DB_UNAVAILABLE` **cũng ghi bản ghi lỗi** như `500` (`exception.*` + `error.fingerprint`, PO chốt 2026-12-04): pool cạn là
+  lỗi thật, phân loại cần thấy. Lỗi lường trước ⇒ không backtrace; lúc DB chập chờn các bản ghi gom về cùng một dấu.
 - Thân lỗi (cả `503` lẫn `500`) **không** mang câu lỗi của DB: không câu SQL, tên bảng/ràng buộc, host. `detail` là câu chung.
 - Lỗi DB mà service hiểu nghĩa và đã xử lý riêng (vd trùng khoá ⇒ `409` có mã của service) không thuộc bảng này; bảng là mặc
   định cho phần còn lại.
