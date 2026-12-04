@@ -5,8 +5,8 @@
 Mọi API của nhóm xuất metric HTTP cùng tên, cùng nhãn, để một bảng điều khiển và một luật báo động dùng được cho mọi service.
 Thư viện làm sẵn: `rust-kit` (`kit::telemetry`, middleware request, **chưa có** ở 2026-12-04).
 
-> **Đề xuất, chờ PO duyệt** (`rust-kit` `docs/plan/telemetry-metrics-traces.md` §1 D1, 2026-12-04). PR này merge = PO duyệt bản này.
-> Chỗ ghi **chờ PO** là điểm còn mở. Tên theo [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/http/http-metrics/)
+> PO chốt 2026-12-04 (`rust-kit` `docs/plan/telemetry-metrics-traces.md` §1 D1): `error.type` theo semconv, trần 1000 chuỗi thời
+> gian mỗi metric (mục 4). Tên theo [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/http/http-metrics/)
 > **v1.45.0** (cùng bản với [chuẩn log](./logging.md)). **Chỉ metric:** trace chưa xuất (PO chọn 2026-12-04, Q-M1) — chuẩn trace
 > viết khi PO mở lại.
 
@@ -34,7 +34,7 @@ Thư viện làm sẵn: `rust-kit` (`kit::telemetry`, middleware request, **chư
 | `url.scheme` | cả hai | `http` / `https` |
 | `http.route` | `duration` | **route mẫu** của framework (`/users/{id}`), không bao giờ URL thô. Request không khớp route nào (vd `404` của router) ⇒ **bỏ** nhãn, không thay bằng đường dẫn |
 | `http.response.status_code` | `duration` | khi đã gửi status |
-| `error.type` | `duration` | khi request lỗi; giá trị **chờ PO** (mục 4) |
+| `error.type` | `duration` | theo semconv: status `≥ 500` ⇒ status dạng chuỗi (`"503"`); lỗi trước khi gửi được status ⇒ tên ngắn, tập cố định của thư viện (vd `timeout`). `4xx` **không** gắn nhãn này (lỗi phía client, không phải lỗi server). `errorCode` ở lại log, không vào metric |
 | `network.protocol.version` | `duration` | `1.1`, `2` |
 
 Cấm làm nhãn (dữ liệu cá nhân, hoặc tập giá trị không chặn được):
@@ -50,12 +50,12 @@ Cấm làm nhãn (dữ liệu cá nhân, hoặc tập giá trị không chặn �
 - Xuất bằng **OTLP** về VictoriaMetrics. 🟡 Chưa kiểm bản VictoriaMetrics đang chạy có nhận OTLP không, đường nhận, giao thức
   (protobuf/JSON) và kiểu cộng dồn (temporality) — ghi vào đây kèm ngày đo khi kit đo thật (plan M2).
 
-## 4. Chờ PO
+## 4. Trần cardinality
 
-| # | điểm | phương án |
-|---|---|---|
-| 1 | Trần cardinality: số chuỗi thời gian tối đa mỗi metric mỗi service | plan chưa có số |
-| 2 | Giá trị `error.type` | (a) theo semconv: status dạng chuỗi (`"503"`), lỗi trước khi có status ⇒ tên kiểu lỗi · (b) `errorCode` của thân lỗi khi có (tập hữu hạn trong [sổ mã](../errors/codes.json), khớp `error.type` của dòng truy cập ở [chuẩn log](./logging.md) §1.1), không có mã thì như (a) |
+- **Tối đa 1000 chuỗi thời gian mỗi metric mỗi instance** (PO chốt 2026-12-04). Thư viện đặt trần này trong SDK (cardinality
+  limit của OpenTelemetry); vượt trần ⇒ điểm dữ liệu dồn vào một chuỗi `otel.metric.overflow=true`, không tạo chuỗi mới.
+- Có chuỗi `otel.metric.overflow` ⇒ là lỗi cấu hình nhãn (thường là route không phải route mẫu), sửa ở service, không nâng trần.
+- Ước lượng số chuỗi: số route mẫu × method × status thực gặp.
 
 ---
 
