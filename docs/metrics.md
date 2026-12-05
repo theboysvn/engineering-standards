@@ -47,8 +47,11 @@ Cấm làm nhãn (dữ liệu cá nhân, hoặc tập giá trị không chặn �
 
 ## 3. Xuất
 
-- Xuất bằng **OTLP** về VictoriaMetrics. 🟡 Chưa kiểm bản VictoriaMetrics đang chạy có nhận OTLP không, đường nhận, giao thức
-  (protobuf/JSON) và kiểu cộng dồn (temporality) — ghi vào đây kèm ngày đo khi kit đo thật (plan M2).
+- Xuất bằng **OTLP/HTTP protobuf** về VictoriaMetrics, đường nhận `<VictoriaMetrics>/opentelemetry/v1/metrics`, temporality
+  **cumulative**, gửi mỗi 30 s.
+- Đo 2026-12-05 (`rust-kit` plan M2, container `victoriametrics/victoria-metrics:v1.152.0`, cờ mặc định): nhận protobuf, **không**
+  nhận JSON (`400`); tên metric và nhãn giữ dấu chấm (`http.server.request.duration_count`, `service.name`), VictoriaMetrics thêm
+  nhãn `scope.name`. 🟡 Chưa kiểm bản VictoriaMetrics đang chạy trên server.
 
 ## 4. Trần cardinality
 
