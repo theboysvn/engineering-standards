@@ -16,6 +16,7 @@ không ai phải đoán quy trình.
 | 4 | [Chuẩn log & dấu vân tay lỗi](./docs/logging.md) | Trường bắt buộc một dòng log, cấm/che, cách tính `error.fingerprint` + bộ test chung [`testdata/fingerprint.json`](./testdata/fingerprint.json) |
 | 5 | [Mẫu issue `auto-triage`](./docs/auto-triage-issue.md) | Issue agent `/triage` tạo từ một nhóm lỗi: tiêu đề, nhãn, thân, cập nhật khi lặp |
 | 6 | [Chuẩn thân lỗi HTTP](./docs/errors.md) | RFC 9457, `type` = `https://errors.theboys.vn/<mã>`, `errorCode`, `requestId`/`traceId` nối log, sổ mã [`errors/codes.json`](./errors/codes.json) + bộ test chung [`testdata/problem.json`](./testdata/problem.json) |
+| 7 | [Chuẩn health check](./docs/health.md) | `/health/live` không gọi phụ thuộc · `/health/ready` `503` khi một check lỗi hoặc quá hạn, thân lỗi kèm `checks`, không lộ lỗi · Docker → `live`, Gatus → `ready` |
 
 ---
 
