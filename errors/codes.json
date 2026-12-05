@@ -36,6 +36,28 @@
       }
     },
     {
+      "code": "DB_UNAVAILABLE",
+      "owner": "shared",
+      "status": 503,
+      "since": "2026-12-04",
+      "title": { "vi": "Cơ sở dữ liệu tạm không dùng được", "en": "Database unavailable" },
+      "description": {
+        "vi": "Service tạm không dùng được kết nối tới cơ sở dữ liệu (chờ kết nối của pool quá hạn, pool đã đóng, lỗi I/O của kết nối) nên request chưa xử lý được. Thân lỗi không mang câu lỗi của cơ sở dữ liệu. Kèm `Retry-After: 5`.",
+        "en": "The service temporarily cannot use its database connection (timed out waiting for a pooled connection, pool closed, connection I/O error), so the request could not be processed. The body carries no database error text. Sent with `Retry-After: 5`."
+      }
+    },
+    {
+      "code": "IDP_UNAVAILABLE",
+      "owner": "shared",
+      "status": 503,
+      "since": "2026-12-04",
+      "title": { "vi": "IdP không trả lời", "en": "Identity provider unavailable" },
+      "description": {
+        "vi": "IdP không trả lời nên chưa kiểm được JWT (chưa có bộ khoá JWKS và không tải được) hoặc chưa làm được thao tác cần IdP; request bị chặn. Kèm `Retry-After: 5`.",
+        "en": "The identity provider did not answer, so the JWT could not be verified (no cached JWKS key set and the fetch failed) or the operation that needs the identity provider could not run; the request is denied. Sent with `Retry-After: 5`."
+      }
+    },
+    {
       "code": "EmailAlreadyUsed",
       "owner": "iam-api",
       "status": 409,
@@ -45,6 +67,367 @@
       "description": {
         "vi": "Email này đã gắn với một tài khoản khác. Mã kế thừa từ IAM .NET (`DomainErrorsConstant`).",
         "en": "This email already belongs to another account. Code inherited from IAM .NET (`DomainErrorsConstant`)."
+      }
+    },
+    {
+      "code": "FILTER_SYNTAX",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Bộ lọc sai cú pháp", "en": "Filter syntax error" },
+      "description": {
+        "vi": "`filter`/`orderBy` (cú pháp Gridify) viết sai: thiếu ngoặc, toán tử cụt, ký tự thoát hỏng.",
+        "en": "The `filter`/`orderBy` expression (Gridify syntax) is malformed: unbalanced parentheses, dangling operator, bad escape."
+      }
+    },
+    {
+      "code": "FILTER_UNKNOWN_FIELD",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Bộ lọc nhắc field không có", "en": "Unknown filter field" },
+      "description": {
+        "vi": "`filter`/`orderBy` nhắc tới field mà route không cho lọc/sắp xếp.",
+        "en": "The `filter`/`orderBy` expression names a field this route does not allow for filtering or sorting."
+      }
+    },
+    {
+      "code": "FILTER_INVALID_VALUE",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Giá trị lọc sai kiểu", "en": "Invalid filter value" },
+      "description": {
+        "vi": "Giá trị trong `filter` không đúng kiểu của field (vd UUID, số, ngày, `true`/`false`).",
+        "en": "A value in `filter` does not match the field type (e.g. UUID, number, date, `true`/`false`)."
+      }
+    },
+    {
+      "code": "FILTER_INVALID_OPERATOR",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Toán tử lọc không dùng được", "en": "Invalid filter operator" },
+      "description": {
+        "vi": "Toán tử không dùng được cho kiểu của field (vd so lớn hơn trên field đúng/sai, toán tử chuỗi trên field số).",
+        "en": "The operator cannot be used with the field type (e.g. ordering on a boolean, string operators on a number)."
+      }
+    },
+    {
+      "code": "AUTHZ_TOO_MANY_CODES",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Số mã chức năng ngoài khoảng", "en": "Too many or too few function codes" },
+      "description": {
+        "vi": "Lượt hỏi quyền (PEP của IAM, AuthZEN `evaluations`) phải có từ 1 tới số mã tối đa mỗi request.",
+        "en": "A permission query (IAM PEP, AuthZEN `evaluations`) must carry between 1 and the per-request maximum of function codes."
+      }
+    },
+    {
+      "code": "AUTHZ_INVALID_CODE",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Mã chức năng sai dạng", "en": "Invalid function code" },
+      "description": {
+        "vi": "Mã chức năng trong lượt hỏi quyền không đúng dạng `<module>:<action>`.",
+        "en": "A function code in the permission query is not of the form `<module>:<action>`."
+      }
+    },
+    {
+      "code": "AUTHZEN_UNSUPPORTED_ACTION",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Hành động AuthZEN chưa hỗ trợ", "en": "Unsupported AuthZEN action" },
+      "description": {
+        "vi": "AuthZEN của IAM chỉ nhận `action.name` = `can_use`.",
+        "en": "IAM's AuthZEN endpoint only accepts `action.name` = `can_use`."
+      }
+    },
+    {
+      "code": "AUTHZEN_UNSUPPORTED_RESOURCE",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Loại tài nguyên AuthZEN chưa hỗ trợ", "en": "Unsupported AuthZEN resource" },
+      "description": {
+        "vi": "AuthZEN của IAM chỉ nhận `resource.type` = `function`.",
+        "en": "IAM's AuthZEN endpoint only accepts `resource.type` = `function`."
+      }
+    },
+    {
+      "code": "AUTHZEN_UNSUPPORTED_SEMANTIC",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Ngữ nghĩa evaluations chưa hỗ trợ", "en": "Unsupported evaluations semantic" },
+      "description": {
+        "vi": "AuthZEN `evaluations` chỉ nhận `options.evaluations_semantic` = `execute_all`.",
+        "en": "AuthZEN `evaluations` only accepts `options.evaluations_semantic` = `execute_all`."
+      }
+    },
+    {
+      "code": "AUTHZEN_INCOMPLETE",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Lượt hỏi AuthZEN thiếu phần", "en": "Incomplete AuthZEN evaluation" },
+      "description": {
+        "vi": "Mỗi mục của `evaluations` phải có đủ `subject`, `action`, `resource` (tự có hoặc lấy mặc định của request).",
+        "en": "Each `evaluations` item needs `subject`, `action` and `resource` (its own or the request defaults)."
+      }
+    },
+    {
+      "code": "ACCOUNT_INVALID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-03",
+      "legacy": true,
+      "title": { "vi": "Thông tin tài khoản không hợp lệ", "en": "Invalid account data" },
+      "description": {
+        "vi": "IdP (FerrisKey) từ chối thông tin tài khoản người dùng gửi (vd email sai dạng); `detail` mang câu của IdP.",
+        "en": "The identity provider (FerrisKey) rejected the submitted account data (e.g. malformed email); `detail` carries its message."
+      }
+    },
+    {
+      "code": "WEBHOOK_INVALID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Cấu hình webhook không hợp lệ", "en": "Invalid webhook" },
+      "description": {
+        "vi": "IdP (FerrisKey) từ chối cấu hình webhook gửi lên (vd endpoint không phải https, tên sự kiện lạ); `detail` mang câu của IdP.",
+        "en": "The identity provider (FerrisKey) rejected the webhook settings (e.g. non-https endpoint, unknown event); `detail` carries its message."
+      }
+    },
+    {
+      "code": "WEBHOOK_DELIVERY_ID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Thiếu mã lượt gửi webhook", "en": "Missing webhook delivery id" },
+      "description": {
+        "vi": "Lượt gửi webhook từ FerrisKey thiếu header mã lượt gửi hoặc mã đó không phải UUID.",
+        "en": "A FerrisKey webhook delivery lacks the delivery-id header or it is not a UUID."
+      }
+    },
+    {
+      "code": "FunctionCatalogNotFound",
+      "owner": "iam-api",
+      "status": 404,
+      "since": "2026-11-30",
+      "legacy": true,
+      "title": { "vi": "Không có danh mục chức năng", "en": "Function catalog not found" },
+      "description": {
+        "vi": "Client được hỏi không có danh mục mã chức năng trong mã nguồn (chỉ IAM có). Mã kế thừa từ IAM .NET.",
+        "en": "The requested client has no built-in function code catalog (only IAM has one). Code inherited from IAM .NET."
+      }
+    },
+    {
+      "code": "PermissionNotActive",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-11-30",
+      "legacy": true,
+      "title": { "vi": "Chức năng chưa hợp thức hoá", "en": "Permission not active" },
+      "description": {
+        "vi": "Chức năng chưa ở trạng thái hoạt động (mới khai hoặc mới phát hiện, chưa duyệt) nên chưa cấp cho vai trò được. Mã kế thừa từ IAM .NET.",
+        "en": "The function is not active yet (declared or discovered, not approved), so it cannot be granted to a role. Code inherited from IAM .NET."
+      }
+    },
+    {
+      "code": "profile_incomplete",
+      "owner": "iam-api",
+      "status": 403,
+      "since": "2026-11-27",
+      "legacy": true,
+      "title": { "vi": "Hồ sơ chưa đủ", "en": "Profile incomplete" },
+      "description": {
+        "vi": "Hồ sơ người gọi chưa đủ thông tin bắt buộc; phải bổ sung trước khi dùng route này. Mã kế thừa từ IAM .NET (`ProfileCompletenessGate`).",
+        "en": "The caller's profile lacks required data and must be completed before using this route. Code inherited from IAM .NET (`ProfileCompletenessGate`)."
+      }
+    },
+    {
+      "code": "erasure_pending",
+      "owner": "iam-api",
+      "status": 403,
+      "since": "2026-12-04",
+      "legacy": true,
+      "title": { "vi": "Tài khoản đang chờ xoá", "en": "Account erasure pending" },
+      "description": {
+        "vi": "Chủ thể đã xin xoá dữ liệu; mọi route trừ huỷ phiếu bị chặn tới hạn xoá. Trường mở rộng `dueAt` (RFC 3339) = hạn xoá. Mã kế thừa từ IAM .NET (`ErasureRequestGate`).",
+        "en": "The data subject asked for erasure; every route except cancelling the request is blocked until the due date. Extension member `dueAt` (RFC 3339) = erasure due date. Code inherited from IAM .NET (`ErasureRequestGate`)."
+      }
+    },
+    {
+      "code": "ERASURE_LAST_ADMIN",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-04",
+      "legacy": true,
+      "title": { "vi": "Admin cuối cùng không xin xoá được", "en": "Last admin cannot request erasure" },
+      "description": {
+        "vi": "Người gọi là admin cuối cùng còn dùng được; phải cấp quyền admin cho người khác trước khi xin xoá.",
+        "en": "The caller is the last usable admin; another admin must be granted before requesting erasure."
+      }
+    },
+    {
+      "code": "ERASURE_REQUEST_EXPIRED",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-04",
+      "legacy": true,
+      "title": { "vi": "Phiếu xin xoá quá hạn huỷ", "en": "Erasure request past cancel window" },
+      "description": {
+        "vi": "Phiếu xin xoá đã tới hạn xoá nên không huỷ được nữa.",
+        "en": "The erasure request has reached its due date and can no longer be cancelled."
+      }
+    },
+    {
+      "code": "ERASURE_REQUEST_NOT_FOUND",
+      "owner": "iam-api",
+      "status": 404,
+      "since": "2026-12-04",
+      "legacy": true,
+      "title": { "vi": "Không có phiếu xin xoá", "en": "No pending erasure request" },
+      "description": {
+        "vi": "Không có phiếu xin xoá đang chờ để huỷ.",
+        "en": "There is no pending erasure request to cancel."
+      }
+    },
+    {
+      "code": "APP_DISABLED",
+      "owner": "secret-api",
+      "status": 403,
+      "since": "2026-12-04",
+      "title": { "vi": "App đang khoá", "en": "App disabled" },
+      "description": {
+        "vi": "App đã bị admin khoá trên secret-api: token của app không đọc/ghi được secret hay setting. Mở app trước. Thay `urn:secret-api:app_disabled` (ca 403).",
+        "en": "The app was disabled by an admin in secret-api: its tokens cannot read or write secrets or settings. Enable the app first. Replaces `urn:secret-api:app_disabled` (403 case)."
+      }
+    },
+    {
+      "code": "APP_DISABLED_CONFLICT",
+      "owner": "secret-api",
+      "status": 409,
+      "since": "2026-12-04",
+      "title": { "vi": "App đang khoá, không gắn được AppRole", "en": "App disabled, AppRole binding refused" },
+      "description": {
+        "vi": "Gắn AppRole (`PUT /admin/apps/{app}/approle`) cho app đang khoá bị từ chối để không phát `secret-id` mới. Mở app trước. Thay `urn:secret-api:app_disabled` (ca 409).",
+        "en": "Binding an AppRole (`PUT /admin/apps/{app}/approle`) to a disabled app is refused so no new `secret-id` is issued. Enable the app first. Replaces `urn:secret-api:app_disabled` (409 case)."
+      }
+    },
+    {
+      "code": "APP_EXISTS",
+      "owner": "secret-api",
+      "status": 409,
+      "since": "2026-12-04",
+      "title": { "vi": "App đã có", "en": "App already exists" },
+      "description": {
+        "vi": "Tên app đã có trong sổ và đã gắn AppRole (hoặc service không có danh tính khởi tạo). Chọn tên khác. Thay `urn:secret-api:app_exists`.",
+        "en": "The app name is already registered and bound to an AppRole (or the service has no provisioning identity). Pick another name. Replaces `urn:secret-api:app_exists`."
+      }
+    },
+    {
+      "code": "APPROLE_LOGIN_FAILED",
+      "owner": "secret-api",
+      "status": 422,
+      "since": "2026-12-04",
+      "title": { "vi": "Đăng nhập AppRole thất bại", "en": "AppRole login failed" },
+      "description": {
+        "vi": "Kho secret (OpenBao) từ chối đăng nhập thử bằng cặp role_id/secret_id admin gửi (sai cặp, entity bị tắt). Không lưu gì. Thay `urn:secret-api:approle_login_failed`.",
+        "en": "The secret store (OpenBao) refused a trial login with the role_id/secret_id pair the admin sent (wrong pair, disabled entity). Nothing was saved. Replaces `urn:secret-api:approle_login_failed`."
+      }
+    },
+    {
+      "code": "PROVISIONING_DISABLED",
+      "owner": "secret-api",
+      "status": 503,
+      "since": "2026-12-04",
+      "title": { "vi": "Chưa bật khởi tạo", "en": "Provisioning disabled" },
+      "description": {
+        "vi": "Thao tác cần danh tính khởi tạo của secret-api trên kho (tạo mục mẫu, ghi mục, ghi schema) nhưng service chạy không có danh tính đó. Thay `urn:secret-api:provisioning_disabled`.",
+        "en": "The operation needs secret-api's provisioning identity on the store (seed items, write items or schemas) but the service runs without it. Replaces `urn:secret-api:provisioning_disabled`."
+      }
+    },
+    {
+      "code": "PROVISIONING_FAILED",
+      "owner": "secret-api",
+      "status": 502,
+      "since": "2026-12-04",
+      "title": { "vi": "Khởi tạo app dở dang", "en": "Provisioning failed" },
+      "description": {
+        "vi": "Kho secret từ chối một bước khởi tạo app; thân lỗi kèm `created` (bước đã làm) và `failed` (bước hỏng). Gọi lại để làm tiếp. Thay `urn:secret-api:provisioning_failed`.",
+        "en": "The secret store refused one app provisioning step; the body carries `created` (steps done) and `failed` (the failed step). Call again to resume. Replaces `urn:secret-api:provisioning_failed`."
+      }
+    },
+    {
+      "code": "STORE_UNAVAILABLE",
+      "owner": "secret-api",
+      "status": 503,
+      "since": "2026-12-04",
+      "title": { "vi": "Kho secret không trả lời", "en": "Secret store unavailable" },
+      "description": {
+        "vi": "Kho secret (OpenBao) không gọi được hoặc đang sealed; thao tác chưa xong. Kèm `Retry-After: 5`. Thay `urn:secret-api:store_unavailable`.",
+        "en": "The secret store (OpenBao) is unreachable or sealed; the operation did not complete. Sent with `Retry-After: 5`. Replaces `urn:secret-api:store_unavailable`."
+      }
+    },
+    {
+      "code": "STORE_REJECTED",
+      "owner": "secret-api",
+      "status": 502,
+      "since": "2026-12-04",
+      "title": { "vi": "Kho secret từ chối ghi", "en": "Secret store rejected the write" },
+      "description": {
+        "vi": "Kho secret từ chối lượt ghi giá trị hoặc schema của mục (không phải lỗi mạng/sealed). Thay `urn:secret-api:store_rejected`.",
+        "en": "The secret store refused the item value or schema write (not a network or sealed error). Replaces `urn:secret-api:store_rejected`."
+      }
+    },
+    {
+      "code": "DISABLE_INCOMPLETE",
+      "owner": "secret-api",
+      "status": 502,
+      "since": "2026-12-04",
+      "title": { "vi": "Khoá app dở dang", "en": "App disable incomplete" },
+      "description": {
+        "vi": "App đã khoá ở secret-api nhưng kho từ chối một bước dọn (thu hồi token, huỷ secret_id); thân lỗi kèm `done` + `failed`. Gọi lại để làm tiếp. Thay `urn:secret-api:disable_incomplete`.",
+        "en": "The app is disabled in secret-api but the store refused a cleanup step (revoke tokens, destroy secret_id); the body carries `done` + `failed`. Call again to resume. Replaces `urn:secret-api:disable_incomplete`."
+      }
+    },
+    {
+      "code": "ENABLE_INCOMPLETE",
+      "owner": "secret-api",
+      "status": 502,
+      "since": "2026-12-04",
+      "title": { "vi": "Mở app dở dang", "en": "App enable incomplete" },
+      "description": {
+        "vi": "Kho từ chối sinh secret_id mới khi mở app; app vẫn khoá, thân lỗi kèm `done` + `failed`. Gọi lại để làm tiếp. Thay `urn:secret-api:enable_incomplete`.",
+        "en": "The store refused to issue a new secret_id while enabling the app; the app stays disabled and the body carries `done` + `failed`. Call again to resume. Replaces `urn:secret-api:enable_incomplete`."
+      }
+    },
+    {
+      "code": "FUNCTION_NOT_GRANTED",
+      "owner": "secret-api",
+      "status": 403,
+      "since": "2026-12-04",
+      "title": { "vi": "Thiếu mã chức năng", "en": "Function not granted" },
+      "description": {
+        "vi": "Người gọi `/admin/*` qua JWT không có mã chức năng `secret.*` của route (trong token, hoặc trên OpenFGA khi nguồn quyền là `openfga`); `detail` ghi mã còn thiếu. Thay `urn:secret-api:not_permitted`.",
+        "en": "The `/admin/*` caller authenticated by JWT lacks the route's `secret.*` function code (in the token, or in OpenFGA when the source is `openfga`); `detail` names the missing code. Replaces `urn:secret-api:not_permitted`."
       }
     }
   ]

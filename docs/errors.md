@@ -25,12 +25,14 @@ Mọi response có status ≥ 400 đều có thân `application/problem+json`. T
 | `requestId` | luôn có (khi service gắn middleware request của kit) | bằng trường log `request.id` của request ([chuẩn log](./logging.md) §1.1) |
 | `traceId` | khi request có `traceparent` hợp lệ | bằng trường log `trace_id`: 32 hex chữ thường. Không sinh giả |
 | `instance` | chưa dùng | để dành theo RFC 9457 |
+| trường mở rộng | mã của lỗi có dữ liệu cho máy đọc, vd `dueAt` (RFC 3339) của `erasure_pending` | ở gốc thân, theo RFC 9457 §3.2. Tên camelCase: chữ thường đầu, chỉ chữ và số, 3–63 ký tự, **không trùng** trường ở bảng này. Tên, kiểu và nghĩa gắn với **mã** ⇒ ghi trong `description` của mã ở sổ. Không mang chi tiết nội bộ (cùng luật `detail`). Thư viện đặt (`rust-kit` `Problem::extension` từ `v0.9.0`: tên sai luật ⇒ panic ở bản debug, bản release bỏ trường); service **không** vá thân lỗi bằng tay |
 
 Header đi kèm:
 
 - `Content-Type: application/problem+json`.
 - `401` ⇒ `WWW-Authenticate: Bearer` (RFC 6750).
-- Biết khi nào thử lại (`503`, `429`) ⇒ `Retry-After: <giây>` (RFC 9110 §10.2.3). Ví dụ mã chung `AUTHZ_UNAVAILABLE` luôn `5`.
+- Biết khi nào thử lại (`503`, `429`) ⇒ `Retry-After: <giây>` (RFC 9110 §10.2.3). Ví dụ mã chung `AUTHZ_UNAVAILABLE`,
+  `IDP_UNAVAILABLE`, `DB_UNAVAILABLE` luôn `5`.
 - `x-request-id` = `requestId` (middleware của kit tự gắn cho mọi response, không riêng lỗi).
 
 Ví dụ:
@@ -57,6 +59,23 @@ không đụng định danh lỗi.
 `https://errors.theboys.vn/<errorCode>` mở ra trang mô tả mã, sinh tĩnh từ sổ mã [`errors/codes.json`](../errors/codes.json),
 nhiều ngôn ngữ theo `Accept-Language` trên **cùng URL** (URL không mang ngôn ngữ). Trang dựng sau; định danh dùng ngay. Client
 **không** tự mở `type` lúc chạy (RFC 9457 §3.1.1) — chỉ công cụ gỡ lỗi và agent mở.
+
+### 1.2 Lỗi tầng cơ sở dữ liệu
+
+> **PO chốt 2026-12-04.**
+
+| lỗi DB | response |
+|---|---|
+| tạm thời, ở đường tới DB: chờ lấy kết nối từ pool quá hạn · pool đã đóng · lỗi I/O của kết nối | `503` + `Retry-After: 5`, mã chung `DB_UNAVAILABLE` |
+| mọi lỗi DB khác | `500` `about:blank` (không mã) như mọi lỗi không lường trước; service ghi bản ghi lỗi với **nguyên đối tượng lỗi** (§3) |
+
+- `503 DB_UNAVAILABLE` **cũng ghi bản ghi lỗi** như `500` (`exception.*` + `error.fingerprint`, PO chốt 2026-12-04): pool cạn là
+  lỗi thật, phân loại cần thấy. Lỗi lường trước ⇒ không backtrace; lúc DB chập chờn các bản ghi gom về cùng một dấu.
+- Thân lỗi (cả `503` lẫn `500`) **không** mang câu lỗi của DB: không câu SQL, tên bảng/ràng buộc, host. `detail` là câu chung.
+- Lỗi DB mà service hiểu nghĩa và đã xử lý riêng (vd trùng khoá ⇒ `409` có mã của service) không thuộc bảng này; bảng là mặc
+  định cho phần còn lại.
+
+Ví dụ với `sqlx` (Rust): `Error::PoolTimedOut`, `Error::PoolClosed`, `Error::Io` ⇒ `DB_UNAVAILABLE`; biến thể khác ⇒ `500`.
 
 ## 2. Mã lỗi (`errorCode`)
 
