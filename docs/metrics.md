@@ -3,7 +3,7 @@
 [← Về README](../README.md)
 
 Mọi API của nhóm xuất metric HTTP cùng tên, cùng nhãn, để một bảng điều khiển và một luật báo động dùng được cho mọi service.
-Thư viện làm sẵn: `rust-kit` (`kit::telemetry`, middleware request, **chưa có** ở 2026-12-04).
+Thư viện làm sẵn: `rust-kit` (`kit::telemetry`, middleware request + `Config::with_otlp_metrics`, từ `v0.11.0` 2026-12-05).
 
 > PO chốt 2026-12-04 (`rust-kit` `docs/plan/telemetry-metrics-traces.md` §1 D1): `error.type` theo semconv, trần 1000 chuỗi thời
 > gian mỗi metric (mục 4). Tên theo [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/http/http-metrics/)
