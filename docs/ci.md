@@ -1,0 +1,77 @@
+# Chuẩn CI tại máy
+
+[← Về README](../README.md)
+
+Repo của org **theboysvn** không chạy CI trên GitHub Actions. Mỗi repo có một script chạy đủ cổng của nó trong container
+Linux sạch. Kết quả được ghi lại: trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-local` trên GitHub.
+
+> PO chốt 2026-12-06: dùng miễn phí hoàn toàn, mọi repo cùng một cách, kết quả không lệch theo máy dev (Windows hay Mac).
+> Cái giá đã nhận: không còn máy thứ ba kiểm hộ. Kết quả là lời khai của máy chạy, nên luôn kèm commit và môi trường để
+> người khác chạy lại được. Máy dev cần Docker.
+
+## 1. Mỗi repo có gì
+
+| file | bắt buộc khi | việc |
+|---|---|---|
+| `scripts/ci.sh [<ref>]` | repo có cổng chạy được (type-check · lint · test · build…) | chạy đủ cổng trên **một commit**, trong container |
+| `scripts/release.sh <x.y.z>` | repo phát tag | chỉ gắn tag khi `ci.sh` xanh trên đúng commit đó |
+| `CI.md` | repo phát tag | lịch sử phát bản, mỗi tag một dòng |
+| `scripts/build-image.sh` | repo có ảnh Docker | dựng ảnh: phụ thuộc private tải trên host, `docker build` không mang khoá |
+| `.github/workflows/` | — | **không có** |
+
+## 2. `scripts/ci.sh`
+
+- Lấy mã bằng `git archive <commit>`, không lấy từ cây làm việc, để file chưa commit không lọt vào kết quả.
+- Chạy trong container cùng họ với ảnh chạy của repo (vd `node:22-alpine`, `rust:1-alpine`). Store và cache gói giữ trong
+  volume Docker đặt tên `<repo>-ci-*`.
+- Cổng đỏ **không dừng** cổng sau. Thiếu dòng kết quả của cổng nào (container chết giữa chừng) cũng tính là đỏ.
+- Ghi `.ci/<sha>.md` (thư mục `.ci/` nằm trong `.gitignore`) và in ra màn hình:
+  - commit (12 ký tự) · thời điểm · ảnh và phiên bản công cụ trong container · bản Docker · hệ điều hành máy chủ;
+  - bảng `cổng | kết quả | giây`;
+  - số test theo gói hoặc crate;
+  - tổng thời gian.
+- Thoát `0` khi và chỉ khi mọi cổng xanh.
+- Cổng cần dịch vụ thật (DB hay broker qua testcontainers) hoặc cần trình duyệt: chạy trong `ci.sh`, hoặc ghi rõ trong
+  README của repo là cổng đó **không** nằm trong `ci.sh` và phải chạy tay khi nào.
+
+## 3. Commit status `ci-local`
+
+Cuối lượt, `ci.sh` gửi một commit status lên GitHub để PR và danh sách commit hiện ✓ hoặc ✗:
+
+```bash
+gh api -X POST "repos/<owner>/<repo>/statuses/<sha>" \
+  -f state=success|failure -f context=ci-local \
+  -f description="<xanh|đỏ> · <ảnh> · <hệ điều hành máy chủ> · <tổng> s"
+```
+
+- Chỉ gửi khi commit đã có trên remote và `gh` đã đăng nhập. Không đủ điều kiện thì in lý do bỏ qua, mã thoát không đổi.
+- `context` luôn là `ci-local`, để repo nào cũng đọc một kiểu.
+- Status chỉ là dấu hiệu nhanh. Bằng chứng là bản tóm tắt ở §4 và §5.
+- Gói GitHub cho phép branch protection thì đặt `ci-local` làm required status check.
+
+## 4. Merge một PR
+
+1. Chạy `scripts/ci.sh <commit đầu nhánh>`. Script tự gửi status (§3).
+2. Dán bản tóm tắt làm comment PR: `gh pr comment <số> -F .ci/<sha>.md`.
+3. Merge khi comment **xanh trên đúng commit đầu nhánh**. Đẩy thêm commit thì chạy lại.
+
+Repo chưa có `ci.sh` (đang bị tách, sắp archive…): chạy tại máy các cổng ghi trong README hoặc `CLAUDE.md` của repo, rồi
+dán kết quả theo cùng khuôn (commit · môi trường · từng cổng · số test).
+
+## 5. Phát bản
+
+Chạy `scripts/release.sh <x.y.z>` từ gốc repo:
+
+1. Cây sạch, `HEAD` = `origin/main`, tag chưa có.
+2. `ci.sh HEAD` phải xanh, đỏ thì dừng.
+3. Thêm một dòng vào `CI.md`: `| tag | commit đã kiểm | ngày | môi trường | test | tổng |`, commit trên `main`.
+4. Gắn tag có chú thích, message là bản tóm tắt CI (`git tag --cleanup=verbatim -F -` để giữ các dòng bắt đầu bằng `#`).
+   Xem lại bằng `git tag -n99 <tag>`.
+5. Repo phát kèm artefact (vd `dist/` của kit Node): lấy từ **chính lượt CI đó** trong container, không dựng lại trên máy.
+6. Script không tự push, chỉ in lệnh push ở cuối.
+
+## 6. Liên quan
+
+- [README §4](../README.md) "chuyển Ready khi CI xanh" và [scaling-and-review](./scaling-and-review.md) "required status
+  checks": ở repo theo chuẩn này, "CI xanh" nghĩa là comment §4 xanh trên commit đầu nhánh, kèm status `ci-local` ✓.
+- Mẫu đầy đủ: `theboysvn/nest-kit` (`scripts/ci.sh` · `scripts/release.sh` · `CI.md`, tag `v0.1.0`).
