@@ -33,7 +33,10 @@ Một dòng = một bản ghi JSON trên stdout, hoặc một bản ghi OTLP.
 | `code.file.path`, `code.line.number` | bản ghi lỗi Rust | vị trí tạo lỗi (`Location::caller()`) — để người đọc, **không** vào dấu vân tay |
 | `user.id` | khi cần | **băm** HMAC, khoá riêng từng dịch vụ — không bao giờ email/tên thô |
 | `http.request.method`, `url.path`, `http.response.status_code`, `client.address`, `user_agent.original` | dòng truy cập | `client.address` và `user_agent.original` **giữ nguyên** (E6) |
-| `error.type` | dòng truy cập của response lỗi có mã | = `errorCode` của thân lỗi ([chuẩn thân lỗi](./errors.md) §3, OTel `error.type`) ⇒ đếm 4xx theo loại. Không có mã ⇒ không ghi |
+| `error.type` | dòng truy cập của response lỗi có mã · dòng chẩn đoán | = `errorCode` của thân lỗi ([chuẩn thân lỗi](./errors.md) §3, OTel `error.type`) ⇒ đếm 4xx theo loại. Không có mã ⇒ không ghi. Dòng chẩn đoán (mục 1.2): lớp lỗi ít giá trị (Rust: biến thể `OTelSdkError`, vd `InternalFailure`, `Timeout`) |
+| `event.name` | dòng sự kiện có tên | semconv `event.name`: tên cố định, không mang giá trị — dòng chẩn đoán `diag.otlp.export_failed` · `diag.otlp.shutdown_failed` · `diag.otlp.flush_failed` · `diag.otlp.queue_full` · `diag.otlp.dropped`; dòng audit của service (vd `audit`). Lọc theo trường này, không theo `body` |
+| `diag.signal` | dòng chẩn đoán | đường bị ảnh hưởng: `logs` · `metrics` (trường riêng của nhóm) |
+| `diag.error.message` | dòng chẩn đoán có lỗi | câu lỗi gốc của thư viện (trường riêng của nhóm: semconv bỏ `error.message`, khuyên thuộc tính theo miền) |
 
 Tên semconv đã đổi so với spec gốc (đo 2026-12-01 trên CHANGELOG semconv): `deployment.environment` bỏ từ v1.28.0
 (`deployment.environment.name` ổn định từ v1.41.0); `code.filepath`/`code.lineno` đổi thành `code.file.path`/
@@ -51,6 +54,12 @@ Theo cách OpenTelemetry tách tín hiệu — không bỏ trùng theo `trace_id
   `error.fingerprint`.
 - Luật báo động và phân loại **lọc theo trường, không theo mức**: một lỗi 500 ra một bản ghi lỗi + một dòng truy cập,
   mức gì cũng được, không đếm đôi.
+- **Chẩn đoán của thư viện log/metric** (gửi OTLP hỏng, tắt/xả không kịp, hàng đợi đầy) **không phải lỗi**: một dòng
+  JSON `WARN` trên stdout, đủ trường bắt buộc mục 1.1, `event.name` = `diag.*`, `diag.signal`, lỗi gốc ở `error.type` +
+  `diag.error.message`; **không** `exception.*`, **không** `error.fingerprint` ⇒ `/triage` không mở issue ở repo
+  service khi điểm nhận OTLP hỏng. Như OpenTelemetry tách log nội bộ của SDK khỏi telemetry của ứng dụng. Ghi thẳng,
+  không qua chính đường log (qua đó thì lỗi gửi sinh thêm bản ghi để gửi). Điểm nhận hỏng ⇒ báo động ở hạ tầng (Gatus,
+  metric của VictoriaLogs/VictoriaMetrics), không trông vào service (PO chốt 2026-12-06).
 
 ### 1.3 Che
 
