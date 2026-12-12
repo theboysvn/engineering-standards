@@ -429,6 +429,17 @@
         "vi": "Người gọi `/admin/*` qua JWT không có mã chức năng `secret.*` của route (trong token, hoặc trên OpenFGA khi nguồn quyền là `openfga`); `detail` ghi mã còn thiếu. Thay `urn:secret-api:not_permitted`.",
         "en": "The `/admin/*` caller authenticated by JWT lacks the route's `secret.*` function code (in the token, or in OpenFGA when the source is `openfga`); `detail` names the missing code. Replaces `urn:secret-api:not_permitted`."
       }
+    },
+    {
+      "code": "APP_NOT_SYNCED",
+      "owner": "secret-api",
+      "status": 503,
+      "since": "2026-12-12",
+      "title": { "vi": "App chưa đồng bộ", "en": "App not synced" },
+      "description": {
+        "vi": "Token của app hợp lệ nhưng secret-api chưa nạp mục của app vào cache (lượt đồng bộ đầu sau khi khởi động chưa xong, hoặc app chưa gắn AppRole) nên chưa trả được `/secrets`, `/settings`, `/secrets/{name}`. Kèm `Retry-After: 5`. Thay `urn:secret-api:not_synced`.",
+        "en": "The app token is valid but secret-api has not loaded the app's items into its cache yet (first sync after startup not finished, or no AppRole bound), so `/secrets`, `/settings`, `/secrets/{name}` cannot answer. Sent with `Retry-After: 5`. Replaces `urn:secret-api:not_synced`."
+      }
     }
   ]
 }
