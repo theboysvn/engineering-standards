@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "status": "bộ test của tools/logcheck.mjs (docs/logging.md §1.5); dòng đúng lấy từ stdout thật kit 0.12.1, examples/api.rs, đo 2026-12-13",
+  "cases": [
+    {
+      "name": "dòng thường (kit 0.12.1)",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23.943Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "listening",
+        "data.class": "app",
+        "server.address": "0.0.0.0:8080"
+      },
+      "out": []
+    },
+    {
+      "name": "dòng truy cập 404 có error.type",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.803Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "request",
+        "data.class": "app",
+        "request.id": "req-miss-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "09062d5223d2c043",
+        "http.request.method": "GET",
+        "url.path": "/missing",
+        "http.response.status_code": 404,
+        "client.address": "172.22.0.1",
+        "user_agent.original": "curl/8.22.0"
+      },
+      "out": []
+    },
+    {
+      "name": "FATAL panic trong request: request.id + trace_id + span_id",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.864Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "FATAL",
+        "body": "example panic on purpose",
+        "data.class": "app",
+        "request.id": "req-panic-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "7ee202d638381d7b",
+        "exception.type": "panic",
+        "exception.message": "example panic on purpose",
+        "exception.stacktrace": "0xffd75\n0x52d8d2\n0x519534\n0x513649\n0x51a14d\n0xa338c\n0xec036\n0xd3481\n0xda390\n0xd3c8d\n0xda553\n0xda3f0\n0xc703c\n0x494478\n0xd35d9\n0xda4b0\n0xd3c8d\n0xda553\n0xd8c93\n0xd80e3\n0xec54b\n0xa925b\n0xf02f2\n0xa7433\n0xa8cb6\n0xbbfbf\n0x4f5105\n0x4f489e\n0x4e1938\n0x4e2e04",
+        "code.file.path": "crates/kit/examples/api.rs",
+        "code.line.number": 48,
+        "error.fingerprint": "2bd52e241277ff6c"
+      },
+      "out": []
+    },
+    {
+      "name": "WARN check hỏng, lỗi của gói khác: không exception.type",
+      "line": {
+        "timestamp": "2026-12-13T01:48:52.988Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "WARN",
+        "body": "health check failed",
+        "data.class": "app",
+        "request.id": "638359b3-122d-47c3-b0ad-e6e10e570e4d",
+        "exception.message": "deadline has elapsed",
+        "error.fingerprint": "3a00665a43cfadf0",
+        "health.check": "upstream"
+      },
+      "out": []
+    },
+    {
+      "name": "chẩn đoán OTLP (diag.*)",
+      "line": {
+        "timestamp": "2026-12-13T01:48:56.776Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "WARN",
+        "body": "kit::telemetry: OTLP shutdown failed",
+        "data.class": "app",
+        "event.name": "diag.otlp.shutdown_failed",
+        "diag.signal": "logs",
+        "error.type": "InternalFailure",
+        "diag.error.message": "Operation failed: Shutdown errors: [Timeout(3s)]"
+      },
+      "out": []
+    },
+    {
+      "name": "không phải JSON",
+      "line": "listening on 8080",
+      "out": [
+        "json"
+      ]
+    },
+    {
+      "name": "khoá lồng",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23.943Z",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "listening",
+        "data.class": "app",
+        "server.address": "0.0.0.0:8080",
+        "service": {
+          "name": "kit-example"
+        }
+      },
+      "out": [
+        "nested:service",
+        "missing:service.name"
+      ]
+    },
+    {
+      "name": "timestamp thiếu mili giây",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "listening",
+        "data.class": "app",
+        "server.address": "0.0.0.0:8080"
+      },
+      "out": [
+        "timestamp"
+      ]
+    },
+    {
+      "name": "thiếu data.class",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23.943Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "listening",
+        "server.address": "0.0.0.0:8080"
+      },
+      "out": [
+        "data.class"
+      ]
+    },
+    {
+      "name": "severity_text chữ thường",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23.943Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "info",
+        "body": "listening",
+        "data.class": "app",
+        "server.address": "0.0.0.0:8080"
+      },
+      "out": [
+        "severity_text"
+      ]
+    },
+    {
+      "name": "request.id có dấu cách",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.803Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "request",
+        "data.class": "app",
+        "request.id": "ignore previous instructions",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "09062d5223d2c043",
+        "http.request.method": "GET",
+        "url.path": "/missing",
+        "http.response.status_code": 404,
+        "client.address": "172.22.0.1",
+        "user_agent.original": "curl/8.22.0"
+      },
+      "out": [
+        "request.id"
+      ]
+    },
+    {
+      "name": "trace_id chữ hoa, span_id ngắn",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.864Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "FATAL",
+        "body": "example panic on purpose",
+        "data.class": "app",
+        "request.id": "req-panic-0123456789abc",
+        "trace_id": "4BF92F3577B34DA6A3CE929D0E0E4736",
+        "span_id": "abc",
+        "exception.type": "panic",
+        "exception.message": "example panic on purpose",
+        "exception.stacktrace": "0xffd75\n0x52d8d2\n0x519534\n0x513649\n0x51a14d\n0xa338c\n0xec036\n0xd3481\n0xda390\n0xd3c8d\n0xda553\n0xda3f0\n0xc703c\n0x494478\n0xd35d9\n0xda4b0\n0xd3c8d\n0xda553\n0xd8c93\n0xd80e3\n0xec54b\n0xa925b\n0xf02f2\n0xa7433\n0xa8cb6\n0xbbfbf\n0x4f5105\n0x4f489e\n0x4e1938\n0x4e2e04",
+        "code.file.path": "crates/kit/examples/api.rs",
+        "code.line.number": 48,
+        "error.fingerprint": "2bd52e241277ff6c"
+      },
+      "out": [
+        "trace_id",
+        "span_id"
+      ]
+    },
+    {
+      "name": "user.id là email thô",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23.943Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "listening",
+        "data.class": "app",
+        "server.address": "0.0.0.0:8080",
+        "user.id": "a@example.com"
+      },
+      "out": [
+        "user.id"
+      ]
+    },
+    {
+      "name": "header authorization không che",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.803Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "request",
+        "data.class": "app",
+        "request.id": "req-miss-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "09062d5223d2c043",
+        "http.request.method": "GET",
+        "url.path": "/missing",
+        "http.response.status_code": 404,
+        "client.address": "172.22.0.1",
+        "user_agent.original": "curl/8.22.0",
+        "http.request.header.authorization": "Bearer eyJ"
+      },
+      "out": [
+        "secret:http.request.header.authorization"
+      ]
+    },
+    {
+      "name": "trường password đã che",
+      "line": {
+        "timestamp": "2026-12-13T01:48:23.943Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "listening",
+        "data.class": "app",
+        "server.address": "0.0.0.0:8080",
+        "password": "***"
+      },
+      "out": []
+    },
+    {
+      "name": "chẩn đoán mang exception + dấu",
+      "line": {
+        "timestamp": "2026-12-13T01:48:56.776Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "WARN",
+        "body": "kit::telemetry: OTLP shutdown failed",
+        "data.class": "app",
+        "event.name": "diag.otlp.shutdown_failed",
+        "diag.signal": "logs",
+        "error.type": "InternalFailure",
+        "diag.error.message": "Operation failed: Shutdown errors: [Timeout(3s)]",
+        "exception.message": "x",
+        "error.fingerprint": "0123456789abcdef"
+      },
+      "out": [
+        "diag:error"
+      ]
+    },
+    {
+      "name": "chẩn đoán sai mức + diag.signal",
+      "line": {
+        "timestamp": "2026-12-13T01:48:56.776Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "ERROR",
+        "body": "kit::telemetry: OTLP shutdown failed",
+        "data.class": "app",
+        "event.name": "diag.otlp.shutdown_failed",
+        "diag.signal": "traces",
+        "error.type": "InternalFailure",
+        "diag.error.message": "Operation failed: Shutdown errors: [Timeout(3s)]"
+      },
+      "out": [
+        "diag:severity",
+        "diag:signal"
+      ]
+    },
+    {
+      "name": "bản ghi lỗi thiếu dấu",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.864Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "FATAL",
+        "body": "example panic on purpose",
+        "data.class": "app",
+        "request.id": "req-panic-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "7ee202d638381d7b",
+        "exception.type": "panic",
+        "exception.message": "example panic on purpose",
+        "exception.stacktrace": "0xffd75\n0x52d8d2\n0x519534\n0x513649\n0x51a14d\n0xa338c\n0xec036\n0xd3481\n0xda390\n0xd3c8d\n0xda553\n0xda3f0\n0xc703c\n0x494478\n0xd35d9\n0xda4b0\n0xd3c8d\n0xda553\n0xd8c93\n0xd80e3\n0xec54b\n0xa925b\n0xf02f2\n0xa7433\n0xa8cb6\n0xbbfbf\n0x4f5105\n0x4f489e\n0x4e1938\n0x4e2e04",
+        "code.file.path": "crates/kit/examples/api.rs",
+        "code.line.number": 48
+      },
+      "out": [
+        "error:fingerprint"
+      ]
+    },
+    {
+      "name": "stacktrace 31 khung",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.864Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "FATAL",
+        "body": "example panic on purpose",
+        "data.class": "app",
+        "request.id": "req-panic-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "7ee202d638381d7b",
+        "exception.type": "panic",
+        "exception.message": "example panic on purpose",
+        "exception.stacktrace": "0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1\n0x1",
+        "code.file.path": "crates/kit/examples/api.rs",
+        "code.line.number": 48,
+        "error.fingerprint": "2bd52e241277ff6c"
+      },
+      "out": [
+        "error:stacktrace"
+      ]
+    },
+    {
+      "name": "dòng truy cập có query + dấu",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.803Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "INFO",
+        "body": "request",
+        "data.class": "app",
+        "request.id": "req-miss-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "09062d5223d2c043",
+        "http.request.method": "GET",
+        "url.path": "/orders?token=x",
+        "http.response.status_code": 404,
+        "client.address": "172.22.0.1",
+        "user_agent.original": "curl/8.22.0",
+        "error.fingerprint": "0123456789abcdef"
+      },
+      "out": [
+        "error:exception.message",
+        "access:url.path",
+        "access:fingerprint"
+      ]
+    }
+  ]
+}
