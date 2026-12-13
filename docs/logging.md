@@ -85,6 +85,22 @@ Theo cách OpenTelemetry tách tín hiệu — không bỏ trùng theo `trace_id
 - **Khoá JSON:** thư viện ghi **phẳng** (`{"service.name": …}`). Kho vẫn nhận dòng lồng (`{"service":{"name":…}}`):
   VictoriaLogs v1.53.0 lưu thành `service.name` giống hệt, `stats by (service.name)` gom cả hai (đo 2026-12-01).
 
+### 1.5 Bộ kiểm dòng log
+
+[`tools/logcheck.mjs`](../tools/logcheck.mjs) kiểm stdout của service theo mục 1.1–1.3: trường bắt buộc và dạng
+(`timestamp`, `severity_text`, `data.class`), `request.id` · `trace_id` · `span_id` đúng luật, khoá phẳng, trường tên nhạy
+cảm đã che (`***`), `user.id` không phải email thô; bản ghi lỗi có `exception.message` + `error.fingerprint` 16 hex, tối đa
+30 khung; dòng chẩn đoán `diag.*` là `WARN`, không `exception.*`/dấu; dòng truy cập không mang dấu, `url.path` không có query.
+**Không tính lại dấu:** khung Rust là `module_path!()`, không nằm trên dòng log (mục 2.2) — dấu kiểm bằng bộ test mục 2.3.
+
+```bash
+node tools/logcheck.mjs                  # bộ test chung testdata/logcheck.json: in "20/20 ca đúng" (2026-12-13)
+docker logs <container> 2>/dev/null | node tools/logcheck.mjs -   # mỗi dòng sai in mã lỗi, có dòng sai ⇒ thoát 1
+```
+
+Ca đúng trong bộ test lấy nguyên dòng stdout thật của `rust-kit` `0.12.1` (`examples/api.rs` trong image `scratch`, đo
+2026-12-13). Thư viện đổi khuôn dòng ⇒ chạy lại trên stdout của mình; luật đổi ⇒ sửa `logcheck.mjs` + thêm ca cùng PR.
+
 ## 2. Dấu vân tay lỗi
 
 ```
