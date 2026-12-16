@@ -3,15 +3,16 @@
 [← Về README](../README.md)
 
 Repo của org **theboysvn** không chạy CI trên máy của GitHub. Mỗi repo có một script chạy đủ cổng của nó trong container
-Linux sạch, trên máy của mình: tự động qua runner tự host khi PR có nhãn `t2` (§4), hoặc chạy tay. Kết quả được ghi lại:
+Linux sạch, trên máy của mình: tự động qua runner tự host khi PR có nhãn `full-ci` (§4), hoặc chạy tay. Kết quả được ghi lại:
 trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-local` trên GitHub.
 
 > PO chốt 2026-12-06: dùng miễn phí hoàn toàn, mọi repo cùng một cách, kết quả không lệch theo máy dev (Windows hay Mac).
 > Cái giá đã nhận: không còn máy thứ ba kiểm hộ. Kết quả là lời khai của máy chạy, nên luôn kèm commit và môi trường để
 > người khác chạy lại được. Máy dev cần Docker.
 >
-> PO chốt 2026-12-15 (thay luật cũ "`.github/workflows/` không có"): lớp kích hoạt T2 tự động là GitHub Actions trên runner
-> tự host (chính) + Woodpecker CI (dự phòng), cùng gọi một lõi `bin/run-t2.sh` của `theboysvn/ci-infra`; logic vẫn ở `ci.sh`.
+> PO chốt 2026-12-15 (thay luật cũ "`.github/workflows/` không có"): lớp kích hoạt full-ci tự động là GitHub Actions trên runner
+> tự host hoặc Woodpecker CI (dựng đủ cả hai, mỗi lúc một hệ, chọn bằng biến org `FULL_CI_ENGINE` — PO chốt
+> 2026-12-16), cùng gọi một lõi `bin/run-full-ci.sh` của `theboysvn/ci-infra`; logic vẫn ở `ci.sh`.
 
 ## 1. Mỗi repo có gì
 
@@ -21,7 +22,7 @@ trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-loc
 | `scripts/release.sh <x.y.z>` | repo phát tag | chỉ gắn tag khi `ci.sh` xanh trên đúng commit đó |
 | `CI.md` | repo phát tag | lịch sử phát bản, mỗi tag một dòng |
 | `scripts/build-image.sh` | repo có ảnh Docker | dựng ảnh: phụ thuộc private tải trên host, `docker build` không mang khoá |
-| `.github/workflows/t2.yml` | repo chạy T2 tự động | chép nguyên mẫu `theboysvn/ci-infra` `templates/github-t2.yml`; **không** workflow nào khác, **không** job chạy trên máy của GitHub (`ubuntu-latest`…) |
+| `.github/workflows/full-ci.yml` | repo chạy full-ci tự động | chép nguyên mẫu `theboysvn/ci-infra` `templates/github-full-ci.yml`; **không** workflow nào khác, **không** job chạy trên máy của GitHub (`ubuntu-latest`…) |
 
 ## 2. `scripts/ci.sh`
 
@@ -58,7 +59,7 @@ gh api -X POST "repos/<owner>/<repo>/statuses/<sha>" \
 1. Chạy `scripts/ci.sh <commit đầu nhánh>`. Script tự gửi status (§3).
 2. Dán bản tóm tắt làm comment PR: `gh pr comment <số> -F .ci/<sha>.md`.
 
-   Repo có `t2.yml` (§1): gắn nhãn `t2` thay cho bước 1–2. Runner tự host chạy `ci.sh` trên commit đầu nhánh, gửi status,
+   Repo có `full-ci.yml` (§1): gắn nhãn `full-ci` thay cho bước 1–2. Runner tự host chạy `ci.sh` trên commit đầu nhánh, gửi status,
    bình luận bản tóm tắt rồi bỏ nhãn; đẩy thêm commit khi nhãn còn thì chạy lại. Xem kết quả: `gh pr checks <số>`.
 3. Merge khi comment **xanh trên đúng commit đầu nhánh**. Đẩy thêm commit thì chạy lại.
 

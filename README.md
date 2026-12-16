@@ -18,7 +18,7 @@ không ai phải đoán quy trình.
 | 6 | [Chuẩn thân lỗi HTTP](./docs/errors.md) | RFC 9457, `type` = `https://errors.theboys.vn/<mã>`, `errorCode`, `requestId`/`traceId` nối log, sổ mã [`errors/codes.json`](./errors/codes.json) + bộ test chung [`testdata/problem.json`](./testdata/problem.json) |
 | 7 | [Chuẩn health check](./docs/health.md) | `/health/live` không gọi phụ thuộc · `/health/ready` `503` khi một check lỗi hoặc quá hạn, thân lỗi kèm `checks`, không lộ lỗi · Docker → `live`, Gatus → `ready` |
 | 8 | [Chuẩn metric](./docs/metrics.md) | Metric HTTP theo OTel semconv, nhãn theo route mẫu (không URL thô), cấm nhãn dữ liệu cá nhân, trần 1000 chuỗi mỗi metric, xuất OTLP |
-| 9 | [Chuẩn CI tại máy](./docs/ci.md) | Không chạy CI trên máy của GitHub · nhãn `t2` ⇒ runner tự host (`ci-infra`) · `scripts/ci.sh` chạy đủ cổng trong container Linux sạch · commit status `ci-local` · comment PR xanh trên commit đầu nhánh · `release.sh` + `CI.md` gắn kết quả vào tag |
+| 9 | [Chuẩn CI tại máy](./docs/ci.md) | Không chạy CI trên máy của GitHub · nhãn `full-ci` ⇒ runner tự host (`ci-infra`) · `scripts/ci.sh` chạy đủ cổng trong container Linux sạch · commit status `ci-local` · comment PR xanh trên commit đầu nhánh · `release.sh` + `CI.md` gắn kết quả vào tag |
 
 ---
 
