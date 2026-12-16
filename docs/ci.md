@@ -23,6 +23,11 @@ trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-loc
 | `CI.md` | repo phát tag | lịch sử phát bản, mỗi tag một dòng |
 | `scripts/build-image.sh` | repo có ảnh Docker | dựng ảnh: phụ thuộc private tải trên host, `docker build` không mang khoá |
 | `.github/workflows/full-ci.yml` | repo chạy full-ci tự động | chép nguyên mẫu `theboysvn/ci-infra` `templates/github-full-ci.yml`; **không** workflow nào khác, **không** job chạy trên máy của GitHub (`ubuntu-latest`…) |
+| `.woodpecker/full-ci.yaml` | repo chạy full-ci tự động | chép nguyên mẫu `templates/woodpecker-full-ci.yaml` |
+
+Hai file kích hoạt luôn trùng mẫu từng byte. Kiểm: `theboysvn/ci-infra` `bin/check-repo.sh <org>/<repo>…` (thoát 0 = đạt);
+sửa: `bin/sync-repo.sh <org>/<repo>` (mở PR đưa về đúng mẫu, tạo nhãn, bật repo trong Woodpecker). Đổi mẫu ⇒ chạy lại cả hai
+cho mọi repo (PO chốt 2026-12-16).
 
 ## 2. `scripts/ci.sh`
 
@@ -36,6 +41,17 @@ trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-loc
   - số test theo gói hoặc crate;
   - tổng thời gian.
 - Thoát `0` khi và chỉ khi mọi cổng xanh.
+- Chạy được trên máy chạy từ xa, không ai ngồi trước máy: không hỏi tương tác, không đọc file ngoài repo ngoài `gh` và Docker
+  đã đăng nhập. Máy chạy hiện là Mac (macOS), nên:
+  - script chạy được bằng **bash 3.2** của macOS lẫn bash của Linux: không mảng kết hợp; mảng có thể rỗng dưới `set -u` viết
+    `${a[@]+"${a[@]}"}` (nest-kit 2026-12-16 đỏ trước cổng đầu: `mount[@]: unbound variable`);
+  - gói tải trên host rồi container cài offline (`pnpm fetch` + `--offline`) phải gồm bản dựng sẵn cho **Linux arm64 và
+    amd64**: container không ép `--platform` thì chạy theo kiến trúc máy (arm64 trên Mac M1); store chỉ khai `cpu: [x64]`
+    ⇒ `node:*-alpine` thiếu `@esbuild/linux-arm64` (nest-template 2026-12-16, lockfile vẫn đủ). pnpm: khai
+    `supportedArchitectures` (os `linux`, cpu `arm64`/`x64`, libc `musl`) — một khối duy nhất, script nối vào bản tạm thì
+    `pnpm-workspace.yaml` không khai lại (trùng khoá ⇒ `duplicated mapping key`).
+- Volume build đặt tên `<tên>-ci-target`: lõi `run-full-ci.sh` xoá mọi volume `*-ci-target` sau mỗi lượt để giữ ổ, nên không
+  trông vào cache build giữa các lượt (cache gói `<tên>-ci-registry`, `<tên>-ci-tools` được giữ).
 - Cổng cần dịch vụ thật (DB hay broker qua testcontainers) hoặc cần trình duyệt: chạy trong `ci.sh`, hoặc ghi rõ trong
   README của repo là cổng đó **không** nằm trong `ci.sh` và phải chạy tay khi nào.
 
@@ -59,12 +75,35 @@ gh api -X POST "repos/<owner>/<repo>/statuses/<sha>" \
 1. Chạy `scripts/ci.sh <commit đầu nhánh>`. Script tự gửi status (§3).
 2. Dán bản tóm tắt làm comment PR: `gh pr comment <số> -F .ci/<sha>.md`.
 
-   Repo có `full-ci.yml` (§1): gắn nhãn `full-ci` thay cho bước 1–2. Runner tự host chạy `ci.sh` trên commit đầu nhánh, gửi status,
+   Repo có `full-ci.yml` (§1): gắn nhãn `full-ci` thay cho bước 1–2. Máy chạy tự host chạy `ci.sh` trên commit đầu nhánh, gửi status,
    bình luận bản tóm tắt rồi bỏ nhãn; đẩy thêm commit khi nhãn còn thì chạy lại. Xem kết quả: `gh pr checks <số>`.
 3. Merge khi comment **xanh trên đúng commit đầu nhánh**. Đẩy thêm commit thì chạy lại.
 
 Repo chưa có `ci.sh` (đang bị tách, sắp archive…): chạy tại máy các cổng ghi trong README hoặc `CLAUDE.md` của repo, rồi
 dán kết quả theo cùng khuôn (commit · môi trường · từng cổng · số test).
+
+### Ai quyết, ai chạy
+
+> PO chốt 2026-12-16: phiên làm việc (người hay AI) là bên **chỉ định** chạy full-ci — chạy khi nào, trên ref nào, đọc kết quả
+> rồi tự xử lý; máy chạy chỉ **đáp ứng** theo sức của nó (mỗi lúc mấy lượt do máy quyết, phần thừa xếp hàng). Máy chạy chính là
+> Mac; VPS không chạy (đo 2026-12-16: ổ trống 21 GB < ngưỡng 25 GB của lõi, RAM trống 3 GB, đang chạy dịch vụ thật). Máy đang
+> code cũng nhận được việc khi phiên chỉ định đích danh. Mỗi máy dựng từ một file cấu hình (`ci-infra` `bin/setup-machine.sh`),
+> chủ máy giữ file đó; người khác muốn máy chạy ở đâu là việc của họ.
+
+Phiên không chạy `ci.sh` trên máy mình. Chỉ cần `gh`:
+
+- có PR: `gh pr edit <pr> --add-label full-ci`;
+- không có PR (chạy một nhánh hoặc sha): tạo deployment `environment=full-ci`
+  (`{"ref":"<nhánh|sha>","environment":"full-ci","auto_merge":false,"required_contexts":[],"transient_environment":true}`
+  gửi tới `gh api repos/<o>/<r>/deployments --input -`); thêm `"task":"<máy>"` để chỉ máy đó chạy;
+- repo không bật full-ci (repo của tổ chức khác, repo chưa cấu hình): `ci-infra` `bin/run-local.sh <thư mục repo>` chạy ngay trên
+  máy đang code, không đụng cấu hình GitHub hay Woodpecker của repo đó (repo chưa có `ci.sh`: `FULL_CI_SCRIPT=<ci.sh để ngoài>`);
+- kết quả: status `ci-local` của sha, cộng một bình luận (lên PR, hoặc lên commit khi không có PR) gồm bảng cổng và, khi đỏ,
+  80 dòng cuối của log.
+
+Mọi đường trên cùng một máy (runner GitHub, agent Woodpecker, `run-local.sh`) xếp hàng chung theo số chỗ của máy
+(`FULL_CI_SLOTS`). Dữ liệu trên server Woodpecker: ai xem pipeline nào theo quyền GitHub của repo; pipeline và log cũ hơn 7 ngày
+bị xoá hằng ngày, vì code đã nằm trên GitHub (PO chốt 2026-12-16).
 
 ## 5. Phát bản
 
