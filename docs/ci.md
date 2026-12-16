@@ -45,9 +45,10 @@ cho mọi repo (PO chốt 2026-12-16).
   đã đăng nhập. Máy chạy hiện là Mac (macOS), nên:
   - script chạy được bằng **bash 3.2** của macOS lẫn bash của Linux: không mảng kết hợp; mảng có thể rỗng dưới `set -u` viết
     `${a[@]+"${a[@]}"}` (nest-kit 2026-12-16 đỏ trước cổng đầu: `mount[@]: unbound variable`);
-  - lockfile có đủ bản dựng sẵn cho **Linux arm64 và amd64** mà container cần (lockfile sinh trên Mac chỉ có bản macOS ⇒
-    `pnpm install` trong `node:*-alpine` thiếu `@esbuild/linux-arm64`, nest-template 2026-12-16). pnpm: khai
-    `supportedArchitectures` trong `pnpm-workspace.yaml`.
+  - gói tải trên host rồi container cài offline (`pnpm fetch` + `--offline`) phải gồm bản dựng sẵn cho **Linux arm64 và
+    amd64** mà container cần: host Mac chỉ tải bản macOS ⇒ container `node:*-alpine` thiếu `@esbuild/linux-arm64`
+    (nest-template 2026-12-16, lockfile vẫn đủ). pnpm: khai `supportedArchitectures` (os `linux`, cpu `arm64`/`x64`, libc
+    `musl`) trong `pnpm-workspace.yaml`.
 - Volume build đặt tên `<tên>-ci-target`: lõi `run-full-ci.sh` xoá mọi volume `*-ci-target` sau mỗi lượt để giữ ổ, nên không
   trông vào cache build giữa các lượt (cache gói `<tên>-ci-registry`, `<tên>-ci-tools` được giữ).
 - Cổng cần dịch vụ thật (DB hay broker qua testcontainers) hoặc cần trình duyệt: chạy trong `ci.sh`, hoặc ghi rõ trong
