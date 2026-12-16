@@ -28,6 +28,9 @@ trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-loc
 Hai file kích hoạt luôn trùng mẫu từng byte. Kiểm: `theboysvn/ci-infra` `bin/check-repo.sh <org>/<repo>…` (thoát 0 = đạt);
 sửa: `bin/sync-repo.sh <org>/<repo>` (mở PR đưa về đúng mẫu, tạo nhãn, bật repo trong Woodpecker). Đổi mẫu ⇒ chạy lại cả hai
 cho mọi repo (PO chốt 2026-12-16).
+Repo có công cụ định dạng phủ cả file YAML (vd `prettier .`) ⇒ thêm hai file kích hoạt vào danh sách bỏ qua
+(`.prettierignore`), đừng định dạng lại: định dạng theo cấu hình của repo làm lệch mẫu (PO chốt 2026-12-16, secret-web #8;
+loại: sửa mẫu cho hợp prettier — mỗi repo một cấu hình · so mẫu sau khi định dạng — script phụ thuộc node).
 
 ## 2. `scripts/ci.sh`
 
