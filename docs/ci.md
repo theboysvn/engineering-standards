@@ -84,16 +84,24 @@ dán kết quả theo cùng khuôn (commit · môi trường · từng cổng ·
 
 > PO chốt 2026-12-16: phiên làm việc (người hay AI) là bên **chỉ định** chạy full-ci — chạy khi nào, trên ref nào, đọc kết quả
 > rồi tự xử lý; máy chạy chỉ **đáp ứng** theo sức của nó (mỗi lúc mấy lượt do máy quyết, phần thừa xếp hàng). Máy chạy chính là
-> Mac; VPS không chạy (đo 2026-12-16: ổ trống 21 GB < ngưỡng 25 GB của lõi, RAM trống 3 GB, đang chạy dịch vụ thật).
+> Mac; VPS không chạy (đo 2026-12-16: ổ trống 21 GB < ngưỡng 25 GB của lõi, RAM trống 3 GB, đang chạy dịch vụ thật). Máy đang
+> code cũng nhận được việc khi phiên chỉ định đích danh. Mỗi máy dựng từ một file cấu hình (`ci-infra` `bin/setup-machine.sh`),
+> chủ máy giữ file đó; người khác muốn máy chạy ở đâu là việc của họ.
 
 Phiên không chạy `ci.sh` trên máy mình. Chỉ cần `gh`:
 
 - có PR: `gh pr edit <pr> --add-label full-ci`;
 - không có PR (chạy một nhánh hoặc sha): tạo deployment `environment=full-ci`
   (`{"ref":"<nhánh|sha>","environment":"full-ci","auto_merge":false,"required_contexts":[],"transient_environment":true}`
-  gửi tới `gh api repos/<o>/<r>/deployments --input -`);
+  gửi tới `gh api repos/<o>/<r>/deployments --input -`); thêm `"task":"<máy>"` để chỉ máy đó chạy;
+- repo không bật full-ci (repo của tổ chức khác, repo chưa cấu hình): `ci-infra` `bin/run-local.sh <thư mục repo>` chạy ngay trên
+  máy đang code, không đụng cấu hình GitHub hay Woodpecker của repo đó (repo chưa có `ci.sh`: `FULL_CI_SCRIPT=<ci.sh để ngoài>`);
 - kết quả: status `ci-local` của sha, cộng một bình luận (lên PR, hoặc lên commit khi không có PR) gồm bảng cổng và, khi đỏ,
   80 dòng cuối của log.
+
+Mọi đường trên cùng một máy (runner GitHub, agent Woodpecker, `run-local.sh`) xếp hàng chung theo số chỗ của máy
+(`FULL_CI_SLOTS`). Dữ liệu trên server Woodpecker: ai xem pipeline nào theo quyền GitHub của repo; pipeline và log cũ hơn 7 ngày
+bị xoá hằng ngày, vì code đã nằm trên GitHub (PO chốt 2026-12-16).
 
 ## 5. Phát bản
 
