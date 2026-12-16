@@ -13,6 +13,8 @@ trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-loc
 > PO chốt 2026-12-15 (thay luật cũ "`.github/workflows/` không có"): lớp kích hoạt full-ci tự động là GitHub Actions trên runner
 > tự host hoặc Woodpecker CI (dựng đủ cả hai, mỗi lúc một hệ, chọn bằng biến org `FULL_CI_ENGINE` — PO chốt
 > 2026-12-16), cùng gọi một lõi `bin/run-full-ci.sh` của `theboysvn/ci-infra`; logic vẫn ở `ci.sh`.
+> Org gói Free không chia biến org cho repo private ⇒ mỗi repo giữ bản sao biến (`sync-repo.sh` chép, `check-repo.sh` kiểm). Đang dùng
+> Woodpecker; runner GitHub để dành tới khi tổ chức cần (PO chốt 2026-12-16; loại: tắt runner, để job GitHub treo · nâng gói Team).
 
 ## 1. Mỗi repo có gì
 
