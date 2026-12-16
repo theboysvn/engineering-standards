@@ -105,6 +105,8 @@ Phiên không chạy `ci.sh` trên máy mình. Chỉ cần `gh`:
   máy đang code, không đụng cấu hình GitHub hay Woodpecker của repo đó (repo chưa có `ci.sh`: `FULL_CI_SCRIPT=<ci.sh để ngoài>`);
 - kết quả: status `ci-local` của sha, cộng một bình luận (lên PR, hoặc lên commit khi không có PR) gồm bảng cổng và, khi đỏ,
   80 dòng cuối của log.
+- sha đã có status `ci-local` xanh thì máy chạy không chạy lại (gắn lại nhãn, gắn hai nhãn một lúc, deployment trùng): PR chỉ nhận
+  một dòng "đã XANH ở lượt trước" và được bỏ nhãn; sha đỏ vẫn chạy lại. Cần chạy lại sha đã xanh ⇒ `run-local.sh` (PO chốt 2026-12-16).
 
 Mọi đường trên cùng một máy (runner GitHub, agent Woodpecker, `run-local.sh`) xếp hàng chung theo số chỗ của máy
 (`FULL_CI_SLOTS`). Dữ liệu trên server Woodpecker: ai xem pipeline nào theo quyền GitHub của repo; pipeline và log cũ hơn 7 ngày
