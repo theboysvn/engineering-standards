@@ -26,8 +26,10 @@ trong repo khi phát bản, trên PR khi merge, và thành commit status `ci-loc
 | `scripts/build-image.sh` | repo có ảnh Docker | dựng ảnh: phụ thuộc private tải trên host, `docker build` không mang khoá |
 | `.github/workflows/full-ci.yml` | repo chạy full-ci tự động | chép nguyên mẫu `theboysvn/ci-infra` `templates/github-full-ci.yml`; **không** workflow nào khác, **không** job chạy trên máy của GitHub (`ubuntu-latest`…) |
 | `.woodpecker/full-ci.yaml` | repo chạy full-ci tự động | chép nguyên mẫu `templates/woodpecker-full-ci.yaml` |
+| `.woodpecker/mutate.yaml` | repo có `scripts/mutate.py` (hoặc `scripts/mutate-ci.sh`) | chép nguyên mẫu `templates/woodpecker-mutate.yaml` (nhãn `mutate`, §4) |
+| `.woodpecker/image.yaml` | repo có `scripts/build-image.sh` | chép nguyên mẫu `templates/woodpecker-image.yaml` (deployment `environment=image`, §4) |
 
-Hai file kích hoạt luôn trùng mẫu từng byte. Kiểm: `theboysvn/ci-infra` `bin/check-repo.sh <org>/<repo>…` (thoát 0 = đạt);
+File kích hoạt luôn trùng mẫu từng byte. Kiểm: `theboysvn/ci-infra` `bin/check-repo.sh <org>/<repo>…` (thoát 0 = đạt);
 sửa: `bin/sync-repo.sh <org>/<repo>` (mở PR đưa về đúng mẫu, tạo nhãn, bật repo trong Woodpecker). Đổi mẫu ⇒ chạy lại cả hai
 cho mọi repo (PO chốt 2026-12-16).
 Repo có công cụ định dạng phủ cả file YAML (vd `prettier .`) ⇒ thêm hai file kích hoạt vào danh sách bỏ qua
@@ -107,6 +109,18 @@ Phiên không chạy `ci.sh` trên máy mình. Chỉ cần `gh`:
   80 dòng cuối của log.
 - sha đã có status `ci-local` xanh thì máy chạy không chạy lại (gắn lại nhãn, gắn hai nhãn một lúc, deployment trùng): PR chỉ nhận
   một dòng "đã XANH ở lượt trước" và được bỏ nhãn; sha đỏ vẫn chạy lại. Cần chạy lại sha đã xanh ⇒ `run-local.sh` (PO chốt 2026-12-16).
+- status `ci/woodpecker/…` `pending` = lượt đang chờ hàng; đừng gắn lại nhãn (sinh lượt trùng). Xem hàng: `woodpecker-cli pipeline queue`.
+
+Việc ngoài `ci.sh` cũng đi máy chạy, mỗi việc một pipeline, cùng lõi và hàng với full-ci (PO chốt 2026-12-17; loại: nhãn `t2` +
+phiên trạm chạy tay — PR chờ không ai chạy · gộp vào `ci.sh` — mỗi lượt chậm, ca cấy lỗi đổi theo PR). Không dùng chữ "T2":
+
+- **cấy lỗi + cổng riêng** (`mutate`): khối ```` ```json mutate-cases ```` trong mô tả hoặc bình luận PR, rồi gắn nhãn `mutate`.
+  Chạy khi `ci-local` của sha đã xanh; gắn cùng `full-ci` được (full-ci xong thì việc này tự chạy). Bình luận bảng ca, bỏ nhãn;
+  xanh chỉ khi mọi ca đỏ. Cổng riêng của repo đặt trong `scripts/mutate-ci.sh <file ca>`.
+- **image deploy** (`image`): deployment `environment=image` ở sha cần dựng ⇒ dựng amd64 tag `main-<sha7>`, nạp lên rig, bình luận
+  ID image lên commit. Chỉ tạo khi lượt lên server đã được duyệt; không đổi service đang chạy.
+- Woodpecker đọc cấu hình ở chính sha được chạy: nhánh hoặc sha chưa có file kích hoạt thì không máy nào nhận ⇒ gộp nhánh chính
+  vào nhánh, hoặc chọn sha đã có file.
 
 Mọi đường trên cùng một máy (runner GitHub, agent Woodpecker, `run-local.sh`) xếp hàng chung theo số chỗ của máy
 (`FULL_CI_SLOTS`). Dữ liệu trên server Woodpecker: ai xem pipeline nào theo quyền GitHub của repo; pipeline và log cũ hơn 7 ngày
