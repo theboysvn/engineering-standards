@@ -3,7 +3,7 @@
 [← Về README](../README.md)
 
 Mọi API của nhóm có cùng hai route health, để healthcheck của container và Gatus (báo dịch vụ chết) gọi một kiểu ở mọi service,
-không phải đọc mã từng service. Thư viện làm sẵn: `rust-kit` (`kit::serve::health`, **chưa có** ở 2026-12-04).
+không phải đọc mã từng service. Thư viện làm sẵn: `rust-kit` (`kit::serve::health`, từ `v0.11.0` 2026-12-05).
 
 > PO chốt 2026-12-04: Docker gọi `live`, Gatus gọi `ready`; thân `503` của `ready` là thân lỗi kèm `checks`. Hạn giờ `2 s` và luật
 > dòng truy cập (mục 3) là đề xuất của `rust-kit` `docs/plan/serve-health.md` §1: PR này merge = PO duyệt hai điểm đó.
