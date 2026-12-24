@@ -440,6 +440,17 @@
         "vi": "Token của app hợp lệ nhưng secret-api chưa nạp mục của app vào cache (lượt đồng bộ đầu sau khi khởi động chưa xong, hoặc app chưa gắn AppRole) nên chưa trả được `/secrets`, `/settings`, `/secrets/{name}`. Kèm `Retry-After: 5`. Thay `urn:secret-api:not_synced`.",
         "en": "The app token is valid but secret-api has not loaded the app's items into its cache yet (first sync after startup not finished, or no AppRole bound), so `/secrets`, `/settings`, `/secrets/{name}` cannot answer. Sent with `Retry-After: 5`. Replaces `urn:secret-api:not_synced`."
       }
+    },
+    {
+      "code": "TRIAGE_CLAIM_NOT_HELD",
+      "owner": "analytics-api",
+      "status": 403,
+      "since": "2026-12-15",
+      "title": { "vi": "Không giữ claim", "en": "Claim not held" },
+      "description": {
+        "vi": "`beat`, `samples` hoặc `done` của `triage` gọi bằng một claim mà người gọi không còn giữ: không có, đã đóng, đã hết hạn 15 phút, hoặc của phiên khác. Một mã cho mọi trường hợp để không dò được claim của phiên khác. Việc có thể đã trao cho phiên khác: bỏ việc, `claim` lại. Thay `urn:theboys:problem:claim-not-held` của spec.",
+        "en": "A `triage` `beat`, `samples` or `done` call used a claim the caller no longer holds: unknown, already ended, expired after 15 minutes, or another worker's. One code for every case so callers cannot probe other workers' claims. The item may have been handed to another worker: drop it and `claim` again. Replaces the spec's `urn:theboys:problem:claim-not-held`."
+      }
     }
   ]
 }
