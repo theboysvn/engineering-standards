@@ -602,8 +602,19 @@
       "since": "2026-12-25",
       "title": { "vi": "Gia phả hết dung lượng ảnh", "en": "Photo storage full" },
       "description": {
-        "vi": "Ảnh tải lên làm gia phả vượt dung lượng ảnh cho phép; `detail` ghi hạn mức. Xoá bớt ảnh rồi tải lại.",
-        "en": "The upload would exceed the family tree's photo storage; `detail` states the limit. Delete some photos and upload again."
+        "vi": "Ảnh tải lên làm gia phả vượt dung lượng ảnh cho phép; `detail` ghi hạn mức. Gửi lại hay xoá ảnh không giúp gì, vì xoá ảnh không trả lại dung lượng: liên hệ người quản trị gia phả.",
+        "en": "The upload would exceed the family tree's photo storage; `detail` states the limit. Retrying or deleting photos does not help, because deleting a photo does not free storage: contact the family tree admin."
+      }
+    },
+    {
+      "code": "FAMILY_TREE_LIMIT_REACHED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Gia phả đã đầy", "en": "Family tree is full" },
+      "description": {
+        "vi": "Lượt ghi làm gia phả vượt một trần: số người, số sự kiện, số bình luận của một ảnh, hoặc tổng dung lượng tiểu sử; `detail` ghi rõ trần nào. Gửi lại không giúp gì: xoá bớt hoặc rút ngắn rồi ghi lại.",
+        "en": "The write would exceed a family tree limit: people, events, comments on one photo, or total biography size; `detail` states which. Retrying does not help: delete or shorten something first."
       }
     }
   ]
