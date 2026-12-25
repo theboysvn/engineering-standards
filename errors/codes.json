@@ -602,8 +602,8 @@
       "since": "2026-12-25",
       "title": { "vi": "Gia phả hết dung lượng ảnh", "en": "Photo storage full" },
       "description": {
-        "vi": "Ảnh tải lên làm gia phả vượt dung lượng ảnh cho phép; `detail` ghi hạn mức. Xoá bớt ảnh rồi tải lại.",
-        "en": "The upload would exceed the family tree's photo storage; `detail` states the limit. Delete some photos and upload again."
+        "vi": "Ảnh tải lên làm gia phả vượt dung lượng ảnh cho phép; `detail` ghi hạn mức. Gửi lại hay xoá ảnh không giúp gì, vì xoá ảnh không trả lại dung lượng: liên hệ người quản trị gia phả.",
+        "en": "The upload would exceed the family tree's photo storage; `detail` states the limit. Retrying or deleting photos does not help, because deleting a photo does not free storage: contact the family tree admin."
       }
     },
     {
