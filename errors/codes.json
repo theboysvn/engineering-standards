@@ -58,6 +58,28 @@
       }
     },
     {
+      "code": "CONCURRENT_CHANGE",
+      "owner": "shared",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Vừa có thay đổi khác cùng lúc", "en": "Concurrent change" },
+      "description": {
+        "vi": "Một lượt ghi khác chạm cùng dữ liệu đúng lúc này nên lượt này bị huỷ, chưa ghi gì. Gửi lại y nguyên thì thường được; khác `RESOURCE_CHANGED`, không cần đọc lại trước.",
+        "en": "Another write touched the same data at the same moment, so this one was rolled back and nothing was saved. Sending it again unchanged usually works; unlike `RESOURCE_CHANGED`, no re-read is needed first."
+      }
+    },
+    {
+      "code": "RESOURCE_CHANGED",
+      "owner": "shared",
+      "status": 412,
+      "since": "2026-12-25",
+      "title": { "vi": "Dữ liệu đã đổi từ lúc bạn mở", "en": "Resource changed since it was read" },
+      "description": {
+        "vi": "`If-Match` không khớp phiên bản hiện tại: người khác đã sửa sau lần đọc của người gọi. Chưa ghi gì. Đọc lại, cho người dùng xem phần đã đổi rồi mới ghi.",
+        "en": "`If-Match` does not match the current version: someone else edited the resource after the caller read it. Nothing was saved. Read it again and let the user review the change before writing."
+      }
+    },
+    {
       "code": "EmailAlreadyUsed",
       "owner": "iam-api",
       "status": 409,
@@ -453,7 +475,7 @@
       }
     },
     {
-      "code": "TREE_LAST_ADMIN",
+      "code": "FAMILY_TREE_LAST_ADMIN",
       "owner": "gia-pha-api",
       "status": 409,
       "since": "2026-12-25",
@@ -464,7 +486,7 @@
       }
     },
     {
-      "code": "TREE_MEMBER_EXISTS",
+      "code": "FAMILY_TREE_MEMBER_EXISTS",
       "owner": "gia-pha-api",
       "status": 409,
       "since": "2026-12-25",
@@ -563,7 +585,7 @@
       }
     },
     {
-      "code": "ACCESS_ALREADY_GRANTED",
+      "code": "PERSON_ACCESS_ALREADY_GRANTED",
       "owner": "gia-pha-api",
       "status": 409,
       "since": "2026-12-25",
@@ -582,28 +604,6 @@
       "description": {
         "vi": "Ảnh tải lên làm gia phả vượt dung lượng ảnh cho phép; `detail` ghi hạn mức. Xoá bớt ảnh rồi tải lại.",
         "en": "The upload would exceed the family tree's photo storage; `detail` states the limit. Delete some photos and upload again."
-      }
-    },
-    {
-      "code": "CONCURRENT_CHANGE",
-      "owner": "gia-pha-api",
-      "status": 409,
-      "since": "2026-12-25",
-      "title": { "vi": "Vừa có thay đổi khác cùng lúc", "en": "Concurrent change" },
-      "description": {
-        "vi": "Một lượt ghi khác chạm cùng dữ liệu đúng lúc này nên lượt này bị huỷ, chưa ghi gì. Gửi lại y nguyên thì thường được; khác `RESOURCE_CHANGED`, không cần đọc lại trước.",
-        "en": "Another write touched the same data at the same moment, so this one was rolled back and nothing was saved. Sending it again unchanged usually works; unlike `RESOURCE_CHANGED`, no re-read is needed first."
-      }
-    },
-    {
-      "code": "RESOURCE_CHANGED",
-      "owner": "gia-pha-api",
-      "status": 412,
-      "since": "2026-12-25",
-      "title": { "vi": "Dữ liệu đã đổi từ lúc bạn mở", "en": "Resource changed since it was read" },
-      "description": {
-        "vi": "`If-Match` không khớp phiên bản hiện tại: người khác đã sửa sau lần đọc của người gọi. Chưa ghi gì. Đọc lại, cho người dùng xem phần đã đổi rồi mới ghi.",
-        "en": "`If-Match` does not match the current version: someone else edited the resource after the caller read it. Nothing was saved. Read it again and let the user review the change before writing."
       }
     }
   ]
