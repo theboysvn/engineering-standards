@@ -451,6 +451,160 @@
         "vi": "`beat`, `samples` hoặc `done` của `triage` gọi bằng một claim mà người gọi không còn giữ: không có, đã đóng, đã hết hạn 15 phút, hoặc của phiên khác. Một mã cho mọi trường hợp để không dò được claim của phiên khác. Việc có thể đã trao cho phiên khác: bỏ việc, `claim` lại. Thay `urn:theboys:problem:claim-not-held` của spec.",
         "en": "A `triage` `beat`, `samples` or `done` call used a claim the caller no longer holds: unknown, already ended, expired after 15 minutes, or another worker's. One code for every case so callers cannot probe other workers' claims. The item may have been handed to another worker: drop it and `claim` again. Replaces the spec's `urn:theboys:problem:claim-not-held`."
       }
+    },
+    {
+      "code": "TREE_LAST_ADMIN",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Gia phả phải còn một quản trị", "en": "Last admin of the family tree" },
+      "description": {
+        "vi": "Đổi vai hoặc bỏ thành viên này thì gia phả không còn quản trị nào, kể cả khi người đó tự rời. Đặt người khác làm quản trị trước.",
+        "en": "Changing this member's role or removing them, including when they leave on their own, would leave the family tree without an admin. Make someone else an admin first."
+      }
+    },
+    {
+      "code": "TREE_MEMBER_EXISTS",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Đã là thành viên", "en": "Already a member" },
+      "description": {
+        "vi": "Tài khoản đã là thành viên của gia phả: thêm thành viên trùng, hoặc nhận lời mời vào gia phả mình đang ở. Lời mời vẫn còn dùng được cho người khác.",
+        "en": "The account already belongs to the family tree: adding a duplicate member, or accepting an invitation to a tree one is already in. The invitation stays usable by someone else."
+      }
+    },
+    {
+      "code": "PERSON_ACCOUNT_LINKED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Người này đã gắn với tài khoản khác", "en": "Person already linked to an account" },
+      "description": {
+        "vi": "Người trên cây đã gắn với một tài khoản khác; mỗi người gắn tối đa một tài khoản. Gặp khi sửa thành viên hoặc nhận lời mời có gắn sẵn người.",
+        "en": "The person in the tree is already linked to another account; each person has at most one. Raised when updating a member or accepting an invitation that names a person."
+      }
+    },
+    {
+      "code": "PERSON_ANONYMIZED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Hồ sơ đã ẩn danh", "en": "Profile anonymized" },
+      "description": {
+        "vi": "Hồ sơ của người này đã ẩn danh nên không sửa được, và không gắn thêm vào sự kiện, ảnh hay ảnh đại diện. Ẩn danh không đảo lại được.",
+        "en": "The person's profile was anonymized, so it cannot be edited or linked to more events, photos or an avatar. Anonymizing cannot be undone."
+      }
+    },
+    {
+      "code": "PERSON_HAS_ANNIVERSARY",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Người này còn sự kiện giỗ", "en": "Person has death anniversary events" },
+      "description": {
+        "vi": "Sửa một người thành còn sống khi gia phả còn sự kiện giỗ khai cho người đó. Xoá các sự kiện giỗ trước.",
+        "en": "A person cannot be changed to living while the family tree still has death anniversary events for them. Delete those events first."
+      }
+    },
+    {
+      "code": "PERSON_IN_USE",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Người này còn quan hệ hoặc sự kiện", "en": "Person still referenced" },
+      "description": {
+        "vi": "Xoá một người khi còn gia đình, quan hệ cha mẹ con, sự kiện hoặc dữ liệu khác trỏ tới. Gỡ các liên kết đó trước.",
+        "en": "A person cannot be deleted while a family, a parent-child relation, an event or other data still refers to them. Remove those links first."
+      }
+    },
+    {
+      "code": "ANNIVERSARY_EXISTS",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Đã có sự kiện giỗ của năm đó", "en": "Death anniversary already exists" },
+      "description": {
+        "vi": "Người này đã có sự kiện giỗ cho cùng năm, hoặc đã có sự kiện giỗ áp cho mọi năm khi thêm một sự kiện không ghi năm. Sửa sự kiện đang có.",
+        "en": "The person already has a death anniversary event for that year, or already has one for every year when adding another without a year. Edit the existing event."
+      }
+    },
+    {
+      "code": "FAMILY_HAS_CHILDREN",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Gia đình còn con", "en": "Family still has children" },
+      "description": {
+        "vi": "Xoá một gia đình (hôn nhân hoặc chung sống) khi còn con trong đó. Gỡ các con khỏi gia đình trước.",
+        "en": "A family (marriage or partnership) cannot be deleted while it still has children. Remove the children from it first."
+      }
+    },
+    {
+      "code": "CHILD_ALREADY_IN_FAMILY",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Đã là con của gia đình này", "en": "Already a child of this family" },
+      "description": {
+        "vi": "Người này đã là con trong đúng gia đình đó. Muốn đổi loại quan hệ hoặc thứ tự thì sửa dòng đang có.",
+        "en": "The person is already a child of this very family. To change the relation kind or the order, update the existing entry."
+      }
+    },
+    {
+      "code": "CHILD_HAS_BIRTH_PARENTS",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Đã có cha mẹ ruột", "en": "Birth parents already set" },
+      "description": {
+        "vi": "Người này đã là con ruột trong một gia đình khác; mỗi người có tối đa một cặp cha mẹ ruột. Gỡ quan hệ cũ hoặc chọn loại quan hệ khác.",
+        "en": "The person is already a birth child of another family; each person has at most one pair of birth parents. Remove that relation or choose another kind."
+      }
+    },
+    {
+      "code": "ACCESS_ALREADY_GRANTED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Đã được xem thông tin riêng", "en": "Access already granted" },
+      "description": {
+        "vi": "Tài khoản đã được cho xem thông tin riêng của người này.",
+        "en": "The account can already see this person's private information."
+      }
+    },
+    {
+      "code": "PHOTO_QUOTA_EXCEEDED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Gia phả hết dung lượng ảnh", "en": "Photo storage full" },
+      "description": {
+        "vi": "Ảnh tải lên làm gia phả vượt dung lượng ảnh cho phép; `detail` ghi hạn mức. Xoá bớt ảnh rồi tải lại.",
+        "en": "The upload would exceed the family tree's photo storage; `detail` states the limit. Delete some photos and upload again."
+      }
+    },
+    {
+      "code": "CONCURRENT_CHANGE",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2026-12-25",
+      "title": { "vi": "Vừa có thay đổi khác cùng lúc", "en": "Concurrent change" },
+      "description": {
+        "vi": "Một lượt ghi khác chạm cùng dữ liệu đúng lúc này nên lượt này bị huỷ, chưa ghi gì. Gửi lại y nguyên thì thường được; khác `RESOURCE_CHANGED`, không cần đọc lại trước.",
+        "en": "Another write touched the same data at the same moment, so this one was rolled back and nothing was saved. Sending it again unchanged usually works; unlike `RESOURCE_CHANGED`, no re-read is needed first."
+      }
+    },
+    {
+      "code": "RESOURCE_CHANGED",
+      "owner": "gia-pha-api",
+      "status": 412,
+      "since": "2026-12-25",
+      "title": { "vi": "Dữ liệu đã đổi từ lúc bạn mở", "en": "Resource changed since it was read" },
+      "description": {
+        "vi": "`If-Match` không khớp phiên bản hiện tại: người khác đã sửa sau lần đọc của người gọi. Chưa ghi gì. Đọc lại, cho người dùng xem phần đã đổi rồi mới ghi.",
+        "en": "`If-Match` does not match the current version: someone else edited the resource after the caller read it. Nothing was saved. Read it again and let the user review the change before writing."
+      }
     }
   ]
 }
