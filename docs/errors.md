@@ -67,6 +67,7 @@ nhiều ngôn ngữ theo `Accept-Language` trên **cùng URL** (URL không mang 
 | lỗi DB | response |
 |---|---|
 | tạm thời, ở đường tới DB: chờ lấy kết nối từ pool quá hạn · pool đã đóng · lỗi I/O của kết nối | `503` + `Retry-After: 5`, mã chung `DB_UNAVAILABLE` |
+| DB từ chối chuỗi vì ký tự không lưu được, như NUL (Postgres `22021`, `22P05`) | `400` `about:blank` (không mã); vẫn ghi bản ghi lỗi, mức `warn`, vì chuỗi có thể do server lấy từ nơi khác (PO chốt 2026-12-26) |
 | mọi lỗi DB khác | `500` `about:blank` (không mã) như mọi lỗi không lường trước; service ghi bản ghi lỗi với **nguyên đối tượng lỗi** (§3) |
 
 - `503 DB_UNAVAILABLE` **cũng ghi bản ghi lỗi** như `500` (`exception.*` + `error.fingerprint`, PO chốt 2026-12-04): pool cạn là
@@ -75,7 +76,8 @@ nhiều ngôn ngữ theo `Accept-Language` trên **cùng URL** (URL không mang 
 - Lỗi DB mà service hiểu nghĩa và đã xử lý riêng (vd trùng khoá ⇒ `409` có mã của service) không thuộc bảng này; bảng là mặc
   định cho phần còn lại.
 
-Ví dụ với `sqlx` (Rust): `Error::PoolTimedOut`, `Error::PoolClosed`, `Error::Io` ⇒ `DB_UNAVAILABLE`; biến thể khác ⇒ `500`.
+Ví dụ với `sqlx` (Rust): `Error::PoolTimedOut`, `Error::PoolClosed`, `Error::Io` ⇒ `DB_UNAVAILABLE`; `Error::Database` mang `22021` hoặc `22P05` ⇒ `400`;
+biến thể khác ⇒ `500`. `kit::problem` của `rust-kit` làm sẵn cả ba.
 
 ## 2. Mã lỗi (`errorCode`)
 
