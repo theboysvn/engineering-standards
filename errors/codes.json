@@ -446,10 +446,11 @@
       "owner": "secret-api",
       "status": 403,
       "since": "2026-12-04",
+      "deprecated": "2027-01-01",
       "title": { "vi": "Thiếu mã chức năng", "en": "Function not granted" },
       "description": {
-        "vi": "Người gọi `/admin/*` qua JWT không có mã chức năng `secret.*` của route (trong token, hoặc trên OpenFGA khi nguồn quyền là `openfga`); `detail` ghi mã còn thiếu. Thay `urn:secret-api:not_permitted`.",
-        "en": "The `/admin/*` caller authenticated by JWT lacks the route's `secret.*` function code (in the token, or in OpenFGA when the source is `openfga`); `detail` names the missing code. Replaces `urn:secret-api:not_permitted`."
+        "vi": "Người gọi `/admin/*` qua JWT không có mã chức năng `secret.*` của route (trong token, hoặc trên OpenFGA khi nguồn quyền là `openfga`); `detail` ghi mã còn thiếu. Thay `urn:secret-api:not_permitted`. Ngừng phát từ 2027-01-01, dùng `AUTHZ_ACCESS_DENIED`.",
+        "en": "The `/admin/*` caller authenticated by JWT lacks the route's `secret.*` function code (in the token, or in OpenFGA when the source is `openfga`); `detail` names the missing code. Replaces `urn:secret-api:not_permitted`. No longer emitted since 2027-01-01; use `AUTHZ_ACCESS_DENIED`."
       }
     },
     {
