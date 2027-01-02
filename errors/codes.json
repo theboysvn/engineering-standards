@@ -80,22 +80,10 @@
       }
     },
     {
-      "code": "EmailAlreadyUsed",
-      "owner": "iam-api",
-      "status": 409,
-      "since": "2026-09-22",
-      "legacy": true,
-      "title": { "vi": "Email đã được dùng", "en": "Email already used" },
-      "description": {
-        "vi": "Email này đã gắn với một tài khoản khác. Mã kế thừa từ IAM .NET (`DomainErrorsConstant`).",
-        "en": "This email already belongs to another account. Code inherited from IAM .NET (`DomainErrorsConstant`)."
-      }
-    },
-    {
       "code": "FILTER_SYNTAX",
-      "owner": "iam-api",
+      "owner": "shared",
       "status": 400,
-      "since": "2026-11-27",
+      "since": "2026-09-29",
       "legacy": true,
       "title": { "vi": "Bộ lọc sai cú pháp", "en": "Filter syntax error" },
       "description": {
@@ -105,9 +93,9 @@
     },
     {
       "code": "FILTER_UNKNOWN_FIELD",
-      "owner": "iam-api",
+      "owner": "shared",
       "status": 400,
-      "since": "2026-11-27",
+      "since": "2026-09-29",
       "legacy": true,
       "title": { "vi": "Bộ lọc nhắc field không có", "en": "Unknown filter field" },
       "description": {
@@ -117,9 +105,9 @@
     },
     {
       "code": "FILTER_INVALID_VALUE",
-      "owner": "iam-api",
+      "owner": "shared",
       "status": 400,
-      "since": "2026-11-27",
+      "since": "2026-09-29",
       "legacy": true,
       "title": { "vi": "Giá trị lọc sai kiểu", "en": "Invalid filter value" },
       "description": {
@@ -129,14 +117,74 @@
     },
     {
       "code": "FILTER_INVALID_OPERATOR",
-      "owner": "iam-api",
+      "owner": "shared",
       "status": 400,
-      "since": "2026-11-27",
+      "since": "2026-09-29",
       "legacy": true,
       "title": { "vi": "Toán tử lọc không dùng được", "en": "Invalid filter operator" },
       "description": {
         "vi": "Toán tử không dùng được cho kiểu của field (vd so lớn hơn trên field đúng/sai, toán tử chuỗi trên field số).",
         "en": "The operator cannot be used with the field type (e.g. ordering on a boolean, string operators on a number)."
+      }
+    },
+    {
+      "code": "CURSOR_INVALID",
+      "owner": "shared",
+      "status": 400,
+      "since": "2026-09-29",
+      "legacy": true,
+      "title": { "vi": "Con trỏ trang không hợp lệ", "en": "Invalid page cursor" },
+      "description": {
+        "vi": "Con trỏ trang (`cursor`) không đọc được: bị cắt, bị sửa, hoặc do phiên bản cũ của thư viện phát. Gửi lại không giúp gì: tải lại từ trang đầu.",
+        "en": "The page `cursor` cannot be read: truncated, altered, or issued by an older version of the library. Retrying does not help: reload from the first page."
+      }
+    },
+    {
+      "code": "CURSOR_CONTEXT_CHANGED",
+      "owner": "shared",
+      "status": 409,
+      "since": "2026-09-29",
+      "legacy": true,
+      "title": { "vi": "Bộ lọc hoặc thứ tự đã đổi", "en": "Filter or sort order changed" },
+      "description": {
+        "vi": "Con trỏ trang đọc được nhưng được phát cho một bộ lọc hoặc thứ tự sắp xếp khác với request này. Tải lại từ trang đầu.",
+        "en": "The page cursor is readable but was issued for a different filter or sort order than this request. Reload from the first page."
+      }
+    },
+    {
+      "code": "CURSOR_NULLABLE_SORT",
+      "owner": "shared",
+      "status": 400,
+      "since": "2026-09-29",
+      "legacy": true,
+      "title": { "vi": "Không phân trang theo field có thể trống", "en": "Cannot page by a nullable field" },
+      "description": {
+        "vi": "`orderBy` của danh sách phân trang bằng con trỏ nhắc tới field có thể trống, nên không có thứ tự ổn định để sang trang. Chọn field khác.",
+        "en": "The `orderBy` of a cursor-paged list names a field that can be empty, so there is no stable order to page through. Sort by another field."
+      }
+    },
+    {
+      "code": "FUNCTION_DISABLED",
+      "owner": "shared",
+      "status": 403,
+      "since": "2026-09-29",
+      "legacy": true,
+      "title": { "vi": "Chức năng đang tắt", "en": "Function disabled" },
+      "description": {
+        "vi": "Chức năng mà route cần đang bị tắt ở IAM, với mọi người gọi kể cả quản trị. Khác `AUTHZ_ACCESS_DENIED`: cấp thêm quyền không giúp gì, phải bật lại chức năng.",
+        "en": "The function this route requires is turned off in IAM, for every caller including admins. Unlike `AUTHZ_ACCESS_DENIED`, granting access does not help; the function has to be turned back on."
+      }
+    },
+    {
+      "code": "EmailAlreadyUsed",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-09-22",
+      "legacy": true,
+      "title": { "vi": "Email đã được dùng", "en": "Email already used" },
+      "description": {
+        "vi": "Email này đã gắn với một tài khoản khác. Mã kế thừa từ IAM .NET (`DomainErrorsConstant`).",
+        "en": "This email already belongs to another account. Code inherited from IAM .NET (`DomainErrorsConstant`)."
       }
     },
     {
@@ -329,6 +377,270 @@
       "description": {
         "vi": "Không có phiếu xin xoá đang chờ để huỷ.",
         "en": "There is no pending erasure request to cancel."
+      }
+    },
+    {
+      "code": "PAGE_SIZE_INVALID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-10",
+      "title": { "vi": "Cỡ trang ngoài khoảng", "en": "Page size out of range" },
+      "description": {
+        "vi": "`pageSize` nhỏ hơn 1 hoặc lớn hơn mức tối đa; `detail` ghi khoảng cho phép.",
+        "en": "`pageSize` is below 1 or above the maximum; `detail` states the allowed range."
+      }
+    },
+    {
+      "code": "PAGE_TOKEN_INVALID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-10",
+      "title": { "vi": "Mã trang không đọc được", "en": "Invalid page token" },
+      "description": {
+        "vi": "`pageToken` không phải mã mà lượt liệt kê trước đã trả. Gửi lại không giúp gì: liệt kê lại từ đầu, không kèm `pageToken`.",
+        "en": "`pageToken` is not a token returned by a previous list call. Retrying does not help: list again from the start, without `pageToken`."
+      }
+    },
+    {
+      "code": "ITEMS_EMPTY",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-10",
+      "title": { "vi": "Danh sách rỗng", "en": "Empty item list" },
+      "description": {
+        "vi": "Thao tác hàng loạt trên người dùng gửi danh sách không có dòng nào.",
+        "en": "A bulk user operation was sent with no items."
+      }
+    },
+    {
+      "code": "TOO_MANY_ITEMS",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-10",
+      "title": { "vi": "Quá nhiều dòng một lượt", "en": "Too many items" },
+      "description": {
+        "vi": "Thao tác hàng loạt trên người dùng vượt số dòng tối đa mỗi lượt; `detail` ghi con số. Chưa xử lý dòng nào: chia nhỏ rồi gửi lại.",
+        "en": "A bulk user operation exceeds the maximum number of items per request; `detail` states the number. No item was processed: split the list and send it again."
+      }
+    },
+    {
+      "code": "ADMIN_SELF_REVOKE",
+      "owner": "iam-api",
+      "status": 403,
+      "since": "2026-12-11",
+      "title": { "vi": "Không tự gỡ quyền admin", "en": "Cannot revoke own admin role" },
+      "description": {
+        "vi": "Người gọi đang tự gỡ mình khỏi vai `Administrator`. Việc này phải do một admin khác làm.",
+        "en": "The caller is removing themselves from the `Administrator` role. Another admin has to do it."
+      }
+    },
+    {
+      "code": "LAST_USABLE_ADMIN",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-11",
+      "title": { "vi": "Phải còn một admin dùng được", "en": "Last usable admin" },
+      "description": {
+        "vi": "Lượt đổi thành viên vai `Administrator` gỡ admin cuối cùng còn dùng được. Cấp quyền admin cho người khác trước.",
+        "en": "This change to the `Administrator` role members would remove the last usable admin. Grant admin to someone else first."
+      }
+    },
+    {
+      "code": "INVALID_CLIENT_METADATA",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-11",
+      "title": { "vi": "Thông tin client không hợp lệ", "en": "Invalid client metadata" },
+      "description": {
+        "vi": "Thông tin client gửi lên khi tạo hoặc sửa (`client_id`, `client_name`, `grant_types`…) sai luật, hoặc bị IdP từ chối; `detail` ghi lý do. Ứng với `invalid_client_metadata` của RFC 7591.",
+        "en": "The client metadata sent when creating or updating a client (`client_id`, `client_name`, `grant_types`…) broke a rule or was rejected by the identity provider; `detail` states why. Corresponds to `invalid_client_metadata` in RFC 7591."
+      }
+    },
+    {
+      "code": "INVALID_REDIRECT_URI",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-11",
+      "title": { "vi": "Redirect URI không hợp lệ", "en": "Invalid redirect URI" },
+      "description": {
+        "vi": "Một địa chỉ trong `redirect_uris` không phải URI tuyệt đối hợp lệ, có fragment hoặc quá dài; `detail` ghi địa chỉ đó. Ứng với `invalid_redirect_uri` của RFC 7591.",
+        "en": "An entry in `redirect_uris` is not a valid absolute URI, has a fragment or is too long; `detail` names it. Corresponds to `invalid_redirect_uri` in RFC 7591."
+      }
+    },
+    {
+      "code": "EVENT_TYPE_INVALID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-13",
+      "title": { "vi": "Loại sự kiện không hợp lệ", "en": "Invalid event type" },
+      "description": {
+        "vi": "Loại sự kiện dùng để lọc nhật ký không có trong nhật ký đang xem, hoặc IdP không nhận; `detail` ghi lý do.",
+        "en": "The event type used to filter the log does not belong to that log, or the identity provider does not accept it; `detail` states why."
+      }
+    },
+    {
+      "code": "INVITE_DISABLED",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-13",
+      "title": { "vi": "Chưa bật gửi thư đặt mật khẩu", "en": "Password emails turned off" },
+      "description": {
+        "vi": "Mời người dùng hoặc duyệt đăng ký khi realm chưa bật gửi thư đặt mật khẩu ở IdP. Chưa tạo tài khoản nào: bật gửi thư trước.",
+        "en": "A user was invited, or a sign-up approved, while the realm does not send password emails from the identity provider. No account was created: turn those emails on first."
+      }
+    },
+    {
+      "code": "INVALID_VALUE",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-13",
+      "title": { "vi": "Giá trị của người dùng không hợp lệ", "en": "Invalid user value" },
+      "description": {
+        "vi": "Một thuộc tính của người dùng được mời hoặc tự đăng ký thiếu hay sai luật; `detail` ghi thuộc tính. Ứng với `scimType` `invalidValue` của RFC 7644.",
+        "en": "An attribute of the invited or self-registering user is missing or broke a rule; `detail` names it. Corresponds to `scimType` `invalidValue` in RFC 7644."
+      }
+    },
+    {
+      "code": "INVALID_SYNTAX",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-13",
+      "title": { "vi": "Thân người dùng sai dạng", "en": "Malformed user object" },
+      "description": {
+        "vi": "`user` của lời mời không phải object `User` của SCIM. Ứng với `scimType` `invalidSyntax` của RFC 7644.",
+        "en": "The `user` member of the invitation is not a SCIM `User` object. Corresponds to `scimType` `invalidSyntax` in RFC 7644."
+      }
+    },
+    {
+      "code": "INVALID_PATH",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-13",
+      "title": { "vi": "Thuộc tính người dùng không có", "en": "Unknown user attribute" },
+      "description": {
+        "vi": "`user` của lời mời mang thuộc tính mà `User` của SCIM không có; `detail` ghi tên. Ứng với `scimType` `invalidPath` của RFC 7644.",
+        "en": "The `user` member of the invitation carries an attribute the SCIM `User` does not have; `detail` names it. Corresponds to `scimType` `invalidPath` in RFC 7644."
+      }
+    },
+    {
+      "code": "UNIQUENESS",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-13",
+      "title": { "vi": "Đã thuộc người dùng khác", "en": "Already used by another user" },
+      "description": {
+        "vi": "Một giá trị phải duy nhất của người dùng được mời (vd email, tên đăng nhập) đã thuộc người khác. Chưa gửi thư mời. Ứng với `scimType` `uniqueness` của RFC 7644.",
+        "en": "A value of the invited user that must be unique (e.g. email, user name) already belongs to someone else. No invitation was sent. Corresponds to `scimType` `uniqueness` in RFC 7644."
+      }
+    },
+    {
+      "code": "EVENT_QUERY_INVALID",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-17",
+      "title": { "vi": "Bộ lọc nhật ký không hợp lệ", "en": "Invalid event query" },
+      "description": {
+        "vi": "IdP (FerrisKey) từ chối bộ lọc nhật ký sự kiện của realm; `detail` mang câu của IdP.",
+        "en": "The identity provider (FerrisKey) rejected the filter on the realm event log; `detail` carries its message."
+      }
+    },
+    {
+      "code": "TARGET_NOT_FOUND",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-17",
+      "title": { "vi": "Không có người nhận chia sẻ", "en": "Share target not found" },
+      "description": {
+        "vi": "Chia sẻ tài nguyên cho một email không thuộc người dùng nào.",
+        "en": "A resource was shared with an email that belongs to no user."
+      }
+    },
+    {
+      "code": "SHARE_SELF",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-17",
+      "title": { "vi": "Không chia sẻ cho chính mình", "en": "Cannot share with yourself" },
+      "description": {
+        "vi": "Email nhận chia sẻ là của chính người gọi.",
+        "en": "The email to share with belongs to the caller."
+      }
+    },
+    {
+      "code": "REVOKE_OWNER",
+      "owner": "iam-api",
+      "status": 400,
+      "since": "2026-12-17",
+      "title": { "vi": "Không thu hồi quyền chủ sở hữu", "en": "Cannot revoke the owner" },
+      "description": {
+        "vi": "Chủ tài nguyên đang thu hồi quyền của chính mình; quyền chủ sở hữu không thu hồi được.",
+        "en": "The resource owner is revoking their own access; ownership cannot be revoked."
+      }
+    },
+    {
+      "code": "LAST_SIGN_IN_METHOD",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-21",
+      "title": { "vi": "Cách đăng nhập cuối cùng", "en": "Last sign-in method" },
+      "description": {
+        "vi": "Gỡ tài khoản liên kết cuối cùng khi chưa có mật khẩu thì không còn cách đăng nhập nào. Đặt mật khẩu trước.",
+        "en": "Removing the last linked account while no password is set would leave no way to sign in. Set a password first."
+      }
+    },
+    {
+      "code": "ROLE_COMPOSITION_EXISTS",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-26",
+      "title": { "vi": "Vai đã gộp vai này", "en": "Role composition exists" },
+      "description": {
+        "vi": "Vai cha đã gộp trực tiếp đúng vai con này.",
+        "en": "The parent role already includes this child role directly."
+      }
+    },
+    {
+      "code": "ROLE_COMPOSITION_CYCLE",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-26",
+      "title": { "vi": "Gộp vai tạo vòng", "en": "Role composition cycle" },
+      "description": {
+        "vi": "Vai con đã gộp vai cha, trực tiếp hoặc qua vai khác, nên gộp thêm sẽ tạo vòng.",
+        "en": "The child role already includes the parent role, directly or through other roles, so this composition would create a cycle."
+      }
+    },
+    {
+      "code": "SIGNUP_CLOSED",
+      "owner": "iam-api",
+      "status": 409,
+      "since": "2026-12-26",
+      "title": { "vi": "Chưa mở đăng ký", "en": "Sign-up closed" },
+      "description": {
+        "vi": "Hệ thống chưa bật tự đăng ký tài khoản.",
+        "en": "Self-service sign-up is not turned on."
+      }
+    },
+    {
+      "code": "SIGNUP_NOT_AVAILABLE",
+      "owner": "iam-api",
+      "status": 403,
+      "since": "2026-12-26",
+      "title": { "vi": "Không đăng ký được", "en": "Sign-up not available" },
+      "description": {
+        "vi": "Luật đăng ký từ chối lượt này, vd theo nước của người đăng ký. Chưa tạo tài khoản; gửi lại không giúp gì.",
+        "en": "The sign-up rules refused this request, e.g. by the country of the person signing up. No account was created; retrying does not help."
+      }
+    },
+    {
+      "code": "TOO_MANY_LOOKUPS",
+      "owner": "iam-api",
+      "status": 429,
+      "since": "2026-12-26",
+      "title": { "vi": "Tra cứu quá nhanh", "en": "Too many lookups" },
+      "description": {
+        "vi": "Người gọi dùng hết số lượt tra người dùng theo email trong một phút, kể cả lượt tra khi chia sẻ tài nguyên. Kèm `Retry-After`.",
+        "en": "The caller used up the per-minute allowance of user lookups by email, including the lookup made when sharing a resource. Sent with `Retry-After`."
       }
     },
     {
