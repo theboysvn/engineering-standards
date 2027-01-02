@@ -628,6 +628,17 @@
         "vi": "Tạo thêm gia phả mới khi tài khoản đang ở số gia phả tối đa; `detail` ghi rõ con số. Gửi lại không giúp gì: rời bớt một gia phả trước (đang là quản trị cuối cùng thì đặt người khác làm quản trị). Người khác vẫn thêm được tài khoản này vào gia phả của họ.",
         "en": "A new family tree cannot be created while the account is already in the maximum number of family trees; `detail` states the number. Retrying does not help: leave one first (make someone else an admin if you are the last one). Other people can still add this account to their family trees."
       }
+    },
+    {
+      "code": "ACCOUNT_EMAIL_UNVERIFIED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2027-01-02",
+      "title": { "vi": "Email tài khoản chưa xác minh", "en": "Account email is not verified" },
+      "description": {
+        "vi": "Bật nhắc qua email khi tài khoản chưa có email, hoặc email chưa được xác minh ở IAM. Gửi lại không giúp gì: xác minh email ở IAM, đăng nhập lại để token mang trạng thái mới, rồi bật.",
+        "en": "Email reminders cannot be turned on while the account has no email or its email is not verified in IAM. Retrying does not help: verify the email in IAM, sign in again so the token carries the new state, then turn reminders on."
+      }
     }
   ]
 }
