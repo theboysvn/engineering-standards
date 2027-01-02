@@ -639,6 +639,17 @@
         "vi": "Bật nhắc qua email khi tài khoản chưa có email, hoặc email chưa được xác minh ở IAM. Gửi lại không giúp gì: xác minh email ở IAM, đăng nhập lại để token mang trạng thái mới, rồi bật.",
         "en": "Email reminders cannot be turned on while the account has no email or its email is not verified in IAM. Retrying does not help: verify the email in IAM, sign in again so the token carries the new state, then turn reminders on."
       }
+    },
+    {
+      "code": "IDEMPOTENCY_KEY_REUSED",
+      "owner": "gia-pha-api",
+      "status": 409,
+      "since": "2027-01-02",
+      "title": { "vi": "Mã chống ghi trùng đã dùng", "en": "Idempotency key already used" },
+      "description": {
+        "vi": "Header `Idempotency-Key` mang mã đã dùng cho một lượt tạo khác: nội dung khác, người gọi khác, hoặc bản ghi đó đã bị xoá hay ẩn danh. Chưa ghi gì. Gửi lại cùng mã không giúp gì: xem bản ghi trước đã có chưa, còn cần tạo thì sinh mã mới. Gửi lại đúng nội dung cũ với đúng mã cũ thì không ra lỗi này mà nhận lại bản ghi đã tạo.",
+        "en": "The `Idempotency-Key` header carries a key already used for another create request: different content, a different caller, or a record that has since been deleted or anonymized. Nothing was written. Retrying with the same key does not help: check whether the record already exists, and generate a new key if it still has to be created. Repeating the same content with the same key does not raise this error; it returns the record already created."
+      }
     }
   ]
 }
