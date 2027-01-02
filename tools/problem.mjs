@@ -38,6 +38,9 @@ export function problem(input) {
   return { headers, body, errorType: code ?? null };
 }
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const FIELDS = ['code', 'owner', 'status', 'since', 'legacy', 'deprecated', 'title', 'description'];
+
 function checkRegistry(registry) {
   const bad = [];
   const seen = new Set();
@@ -47,14 +50,20 @@ function checkRegistry(registry) {
     seen.add(c.code);
     if (!(c.legacy ? ANY_CODE : NEW_CODE).test(c.code) || c.code.length > 63) bad.push(`${where}: sai luật chữ`);
     if (!c.owner) bad.push(`${where}: thiếu owner`);
-    if (!(c.status in TITLES)) bad.push(`${where}: status ${c.status}`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(c.since ?? '')) bad.push(`${where}: since`);
+    if (!Number.isInteger(c.status) || !(c.status in TITLES)) bad.push(`${where}: status ${JSON.stringify(c.status)}`);
+    if (!DATE.test(c.since ?? '')) bad.push(`${where}: since`);
+    if ('deprecated' in c && !DATE.test(c.deprecated)) bad.push(`${where}: deprecated`);
+    for (const k of Object.keys(c)) if (!FIELDS.includes(k)) bad.push(`${where}: trường lạ ${k}`);
     for (const k of ['title', 'description'])
       for (const lang of ['vi', 'en']) if (!c[k]?.[lang]) bad.push(`${where}: thiếu ${k}.${lang}`);
   }
   return { bad, seen };
 }
 
+if (process.argv.slice(2).some((a) => a !== '--update')) {
+  console.error('dùng: node tools/problem.mjs [--update]');
+  process.exit(2);
+}
 const update = process.argv.includes('--update');
 const path = new URL('../testdata/problem.json', import.meta.url);
 const data = JSON.parse(readFileSync(path, 'utf8'));

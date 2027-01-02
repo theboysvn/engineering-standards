@@ -94,8 +94,9 @@ cảm đã che (`***`), `user.id` không phải email thô; bản ghi lỗi có 
 **Không tính lại dấu:** khung Rust là `module_path!()`, không nằm trên dòng log (mục 2.2) — dấu kiểm bằng bộ test mục 2.3.
 
 ```bash
-node tools/logcheck.mjs                  # bộ test chung testdata/logcheck.json: in "20/20 ca đúng" (2026-12-13)
-docker logs <container> 2>/dev/null | node tools/logcheck.mjs -   # mỗi dòng sai in mã lỗi, có dòng sai ⇒ thoát 1
+node tools/logcheck.mjs                  # bộ test chung testdata/logcheck.json: in "22/22 ca đúng" (2027-01-02)
+docker logs <container> 2>/dev/null | node tools/logcheck.mjs -   # mỗi dòng sai in mã lỗi; có dòng sai, hoặc không có dòng nào ⇒ thoát 1
+node --test                              # mã thoát theo đầu vào, tham số và sổ mã hỏng (`tools/cli.test.mjs`)
 ```
 
 Ca đúng trong bộ test lấy nguyên dòng stdout thật của `rust-kit` `0.12.1` (`examples/api.rs` trong image `scratch`, đo
