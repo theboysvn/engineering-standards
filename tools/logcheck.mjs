@@ -1,6 +1,6 @@
 // Bộ kiểm dòng log theo docs/logging.md §1.1–1.3 (mục 1.5) + chạy bộ test chung.
 //   node tools/logcheck.mjs              # so với testdata/logcheck.json, sai ⇒ thoát 1
-//   node tools/logcheck.mjs <tệp>|-      # kiểm từng dòng JSON (stdout của service), có lỗi ⇒ thoát 1
+//   node tools/logcheck.mjs <tệp>|-      # kiểm từng dòng JSON (stdout của service), có lỗi hoặc không có dòng nào ⇒ thoát 1
 // Không tính lại `error.fingerprint`: khung Rust là `module_path!()`, không nằm trên dòng log (mục 2.2) ⇒ chỉ kiểm dạng.
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -14,6 +14,12 @@ const FINGERPRINT = /^[0-9a-f]{16}$/;
 // Mục 1.3: thư viện che theo tên trường (chứa, không phân biệt hoa thường).
 const SECRET = /password|passwd|secret|token|cookie|authorization|api_key/i;
 const MAX_FRAMES = 30;
+
+/** Số khung: stack Node đếm dòng `at …` (dòng thông điệp không phải khung), stack Rust mỗi dòng một khung. */
+function frames(stack) {
+  const lines = stack.split('\n').filter((l) => l.trim());
+  return lines.filter((l) => /^[ \t]+at /.test(l)).length || lines.length;
+}
 
 /** Một dòng log (chuỗi JSON) ⇒ danh sách mã lỗi, rỗng = đúng chuẩn. */
 export function check(text) {
@@ -51,7 +57,7 @@ export function check(text) {
     if (typeof o['exception.message'] !== 'string') out.push('error:exception.message');
     if (!FINGERPRINT.test(o['error.fingerprint'] ?? '')) out.push('error:fingerprint');
     const stack = o['exception.stacktrace'];
-    if (stack !== undefined && String(stack).split('\n').length > MAX_FRAMES) out.push('error:stacktrace');
+    if (stack !== undefined && frames(String(stack)) > MAX_FRAMES) out.push('error:stacktrace');
   }
   if (has('http.response.status_code')) {
     // Dòng truy cập (mục 1.1, 1.2): không mang dấu, `url.path` không có query.
@@ -62,16 +68,23 @@ export function check(text) {
   return out;
 }
 
-const arg = process.argv[2];
-if (arg) {
-  const lines = readFileSync(arg === '-' ? 0 : arg, 'utf8').split('\n').filter((l) => l.trim());
+const args = process.argv.slice(2);
+if (args.length > 1 || args[0] === '') {
+  console.error('dùng: node logcheck.mjs [<tệp>|-] — đúng một tệp, không rỗng');
+  process.exit(2);
+}
+if (args.length) {
+  let total = 0;
   let bad = 0;
-  lines.forEach((l, i) => {
+  readFileSync(args[0] === '-' ? 0 : args[0], 'utf8').split('\n').forEach((l, i) => {
+    if (!l.trim()) return;
+    total++;
     const errors = check(l);
     if (errors.length) bad++, console.log(`dòng ${i + 1}: ${errors.join(' ')}`);
   });
-  console.log(`${lines.length - bad}/${lines.length} dòng đúng chuẩn`);
-  process.exit(bad ? 1 : 0);
+  console.log(`${total - bad}/${total} dòng đúng chuẩn`);
+  if (!total) console.error('không có dòng log nào để kiểm');
+  process.exit(bad || !total ? 1 : 0);
 }
 const data = JSON.parse(readFileSync(new URL('../testdata/logcheck.json', import.meta.url), 'utf8'));
 let bad = 0;

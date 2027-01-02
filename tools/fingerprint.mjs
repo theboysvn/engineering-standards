@@ -47,6 +47,10 @@ export function fingerprint({ service, type, message, body, frame }) {
 
 const file = new URL('../testdata/fingerprint.json', import.meta.url);
 const data = JSON.parse(readFileSync(file, 'utf8'));
+if (process.argv.slice(2).some((a) => a !== '--update')) {
+  console.error('dùng: node tools/fingerprint.mjs [--update]');
+  process.exit(2);
+}
 const update = process.argv.includes('--update');
 let bad = 0;
 const check = (c, got) => {

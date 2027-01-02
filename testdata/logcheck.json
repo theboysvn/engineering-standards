@@ -359,6 +359,48 @@
       ]
     },
     {
+      "name": "stack Node 30 khung: dòng thông điệp không phải khung",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.864Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "ERROR",
+        "body": "boom",
+        "data.class": "app",
+        "request.id": "req-panic-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "7ee202d638381d7b",
+        "exception.type": "Error",
+        "exception.message": "boom\nchi tiết",
+        "exception.stacktrace": "Error: boom\nchi tiết\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)",
+        "error.fingerprint": "2bd52e241277ff6c"
+      },
+      "out": []
+    },
+    {
+      "name": "stack Node 31 khung",
+      "line": {
+        "timestamp": "2026-12-13T01:48:35.864Z",
+        "service.name": "kit-example",
+        "service.version": "0.12.1",
+        "deployment.environment.name": "dev",
+        "severity_text": "ERROR",
+        "body": "boom",
+        "data.class": "app",
+        "request.id": "req-panic-0123456789abc",
+        "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "span_id": "7ee202d638381d7b",
+        "exception.type": "Error",
+        "exception.message": "boom\nchi tiết",
+        "exception.stacktrace": "Error: boom\nchi tiết\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)\n    at run (/app/dist/jobs/sync.js:12:7)",
+        "error.fingerprint": "2bd52e241277ff6c"
+      },
+      "out": [
+        "error:stacktrace"
+      ]
+    },
+    {
       "name": "dòng truy cập có query + dấu",
       "line": {
         "timestamp": "2026-12-13T01:48:35.803Z",
